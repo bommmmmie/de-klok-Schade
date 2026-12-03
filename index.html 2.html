@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#1d6fd8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De Klok Dranken schade app</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f5f6f8;--card:#fff;--tx:#1b1f24;--mu:#667085;--bd:#dde1e7;--ac:#1d6fd8;--ac-t:#fff;--red:#c62828;--org:#e08a00;--grn:#2e7d32;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1d2125;--tx:#eceff3;--mu:#98a2b3;--bd:#3a4148;--ac:#5aa2ff;--ac-t:#0b1220;--red:#ef6a6a;--org:#f0a63a;--grn:#6cc070;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1d2125;--tx:#eceff3;--mu:#98a2b3;--bd:#3a4148;--ac:#5aa2ff;--ac-t:#0b1220;--red:#ef6a6a;--org:#f0a63a;--grn:#6cc070;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:20px;margin:6px 0 10px}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;padding:10px 2px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:12.5px}
+nav button.on{background:var(--ac);color:var(--ac-t);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:90px}
+.btn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:10px;background:var(--ac);color:var(--ac-t);font-size:16px;font-weight:600}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.licht{color:var(--ac)}.matig{color:#e6b800}.zwaar{color:var(--red)}
+.mu{color:var(--mu);font-size:13px}
+img.ph{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:8px}
+.msg{padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--bd);margin-bottom:10px;font-size:14px}
+.hide{display:none}
+.sg{display:grid;gap:8px;grid-template-columns:1fr 1fr;grid-template-areas:"links links" "rechts rechts" "boven boven" "voor achter";margin-top:8px}
+.sv{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px 8px 8px;min-width:0}
+.lb{font-size:12px;font-weight:600;color:var(--mu);margin-bottom:2px}
+.cv{position:relative;width:100%;cursor:crosshair}
+.cv svg{display:block;width:100%;height:100%;color:var(--tx)}
+.f{fill:var(--card);stroke:var(--tx);stroke-width:1.2;stroke-linejoin:round}.g{fill:url(#ht);stroke:var(--tx);stroke-width:.9}.l{stroke:var(--tx);stroke-width:.8;fill:none}.t{fill:var(--tx)}.r{fill:var(--red)}.y{fill:#f2c230;stroke:var(--tx);stroke-width:.8}.sh{fill:var(--tx);opacity:.08;stroke:none}.vg{fill:var(--bd);stroke:var(--tx);stroke-width:.9}.tx{fill:var(--mu);font:11px 'Segoe Print','Comic Sans MS',cursive}
+.pin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.pin.licht{background:#1d6fd8}.pin.matig{background:#f2c230;color:#222}.pin.zwaar{background:#d32f2f}.chip{display:inline-flex;align-items:center;gap:6px;margin:3px 6px 3px 0;padding:7px 10px;border:1px solid var(--bd);border-radius:99px;font-size:14px;color:var(--tx)}.chip input{width:auto;margin:0}.dl{margin-left:6px;padding:7px 10px;border:1px solid var(--red);background:transparent;color:var(--red);border-radius:8px;font-size:13px}.gl{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gl img.ph{margin-top:8px;height:110px;object-fit:cover}.ok{color:var(--grn)}.bad{color:var(--red)}
+.pin.pick{border:2px solid #fff;background:var(--ac);width:10px;height:10px;margin:-5px 0 0 -5px;pointer-events:none}.pin.pick.licht{border-color:#fff;background:var(--ac);width:12px;height:12px;margin:-6px 0 0 -6px}.pin.pick.matig{border-color:#fff;background:#f2c230;width:15px;height:15px;margin:-7px 0 0 -7px}.pin.pick.zwaar{border-color:#fff;background:var(--red);width:19px;height:19px;margin:-9px 0 0 -9px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="ht" width="3.5" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3.5" stroke="#7a828c" stroke-width=".55"/></pattern>
+<filter id="pc" x="-2%" y="-3%" width="104%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="8" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.9 1.3" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
+</defs></svg>
+<main>
+<h1>🚚 De Klok Dranken schade app</h1>
+<div id="msg" class="msg hide"></div>
+<div id="lock" class="card"><b>🔒 Inloggen</b><div class="mu">Vul je code in (chauffeur of teamleider).</div><input id="lcode" type="password" autocomplete="off" autocapitalize="characters" style="margin-top:8px"><button class="btn" id="lgo">Inloggen</button></div>
+<div id="appbody" class="hide">
+<select id="vest" style="margin-bottom:10px;font-weight:600"></select>
+<nav>
+<button data-t="meld" class="on">Melden</button>
+<button data-t="lijst">Meldingen</button>
+<button data-t="drie">Schema</button>
+<button data-t="cont">Controle</button>
+<button data-t="over" id="navover" class="hide">Overzicht</button>
+<button data-t="auto">Voertuigen</button>
+</nav>
+
+<section id="meld">
+<div class="card">
+<label>Voertuig</label><select id="veh"></select>
+<label>Tik op het schema waar de schade zit (optioneel)</label>
+<div class="sg" id="pbox"></div><div class="mu" id="pinfo2"></div>
+<label>Soort schade of mankement</label><select id="soort"><optgroup label="Schade"><option>Kras</option><option>Deuk</option><option>Lakschade</option><option>Gat / scheur</option><option>Gebroken of los onderdeel</option><option>Bumper beschadigd</option><option>Gebarsten ruit</option><option>Spiegel kapot of los</option><option>Band beschadigd</option><option>Velg beschadigd</option><option>Laadklep beschadigd</option><option>Deur / slot defect</option><option>Dak / zeil beschadigd</option><option>Roest</option><option>Aanrijding</option></optgroup><optgroup label="Mankement"><option>Lamp kapot (koplamp)</option><option>Lamp kapot (achterlicht)</option><option>Richtingaanwijzer kapot</option><option>Remlicht kapot</option><option>Dashboardlampje brandt</option><option>Ruitenwisser defect</option><option>Claxon defect</option><option>Airco / verwarming defect</option><option>Remmen / ABS probleem</option><option>Band zacht of leeg</option><option>Lekkage (olie / vloeistof)</option><option>Vreemd geluid</option><option>Tachograaf storing</option><option>Camera / spiegelcamera defect</option><option>Anders</option></optgroup></select>
+<div id="lampjes" class="hide"><label>Welke lampjes branden?</label><label class="chip"><input type="checkbox" class="lp" value="Motorstoring">Motorstoring</label><label class="chip"><input type="checkbox" class="lp" value="ABS">ABS</label><label class="chip"><input type="checkbox" class="lp" value="Remmen">Remmen</label><label class="chip"><input type="checkbox" class="lp" value="Olie">Olie</label><label class="chip"><input type="checkbox" class="lp" value="Accu">Accu</label><label class="chip"><input type="checkbox" class="lp" value="AdBlue">AdBlue</label><label class="chip"><input type="checkbox" class="lp" value="Koelvloeistof">Koelvloeistof</label><label class="chip"><input type="checkbox" class="lp" value="Airbag">Airbag</label><label class="chip"><input type="checkbox" class="lp" value="Bandenspanning">Bandenspanning</label><label class="chip"><input type="checkbox" class="lp" value="Roetfilter (DPF)">Roetfilter (DPF)</label><label class="chip"><input type="checkbox" class="lp" value="Waarschuwing">Waarschuwing</label></div>
+<label>Plek van de schade</label>
+<select id="plek"><option>Voorkant</option><option>Achterkant</option><option>Linkerzijde</option><option>Rechterzijde</option><option>Dak</option><option>Laadruimte / opbouw</option><option>Cabine / interieur</option><option>Banden / velgen</option><option>Ruiten / spiegels</option><option>Laadklep</option></select>
+<label>Ernst</label>
+<select id="ernst"><option value="licht">🔵 Klein (kras, deukje)</option><option value="matig">🟡 Middel (deuk, gebroken onderdeel)</option><option value="zwaar">🔴 Groot (niet meer veilig / rijdbaar)</option></select>
+<label>Datum van de schade (optioneel)</label><input id="datum" type="date">
+<label>Wat is er gebeurd? (optioneel)</label><textarea id="oms" placeholder="Korte beschrijving"></textarea>
+<label>Je naam</label><input id="naam" autocomplete="name">
+<label>Kilometerstand (optioneel)</label><input id="km" type="number" inputmode="numeric">
+<label>Foto's (optioneel, maximaal 5)</label><input id="foto" type="file" accept="image/*" multiple><div class="mu" id="fcnt"></div>
+<button class="btn" id="send">Schade melden</button>
+</div>
+</section>
+
+<section id="lijst" class="hide">
+<div class="hide" id="adminbar" style="margin-bottom:8px"><button class="dl" id="delall" style="margin-left:0">Alle opgeloste meldingen verwijderen</button></div>
+<select id="filter"><option value="open">Alleen open</option><option value="alle">Alles</option></select>
+<div id="items" style="margin-top:10px"></div>
+</section>
+
+<section id="drie" class="hide">
+<select id="v3"></select><div class="mu" id="cnt" style="margin-top:6px"></div>
+<div class="sg" id="vbox"></div>
+<div class="mu" style="margin-top:8px">🔴 groot · 🟡 middel · 🔵 klein</div>
+<div id="pinfo" class="mu" style="margin-top:10px">Tik op een bolletje voor de details. Alleen open schades staan erop.</div>
+</section>
+
+<section id="cont" class="hide">
+<div class="card"><b>Ochtendcontrole</b>
+<label>Voertuig</label><select id="cv"></select>
+<label>Aanwezig in de auto?</label><label class="chip" style="display:flex"><input type="checkbox" class="ck" value="Schadeformulier">Schadeformulier</label><label class="chip" style="display:flex"><input type="checkbox" class="ck" value="Doekjes">Doekjes</label><label class="chip" style="display:flex"><input type="checkbox" class="ck" value="Rijplaten">Rijplaten</label><label class="chip" style="display:flex"><input type="checkbox" class="ck" value="EHBO-doos">EHBO-doos</label><label class="chip" style="display:flex"><input type="checkbox" class="ck" value="Veiligheidshamer">Veiligheidshamer</label><label class="chip" style="display:flex"><input type="checkbox" class="ck" value="Brandblusser">Brandblusser</label>
+<label>Aantal tachograafrolletjes (minimaal 3)</label><input id="tacho" type="number" inputmode="numeric" min="0" value="3">
+<label>Je naam</label><input id="cnaam" autocomplete="name">
+<button class="btn" id="csave">Controle opslaan</button></div>
+<div class="mu" style="margin:0 0 6px">Vandaag:</div><div id="cover"></div>
+</section>
+
+<section id="over" class="hide">
+<div class="card"><b>Niet gecontroleerd vandaag</b><div id="ov1" style="margin-top:6px"></div></div>
+<div class="card"><b>Schades die het langst open staan</b><div class="mu">Oranje na 7 dagen, rood na 14 dagen</div><div id="ov2" style="margin-top:6px"></div></div>
+<div class="card"><b>Exporteren naar Excel</b><div class="mu">Van de gekozen vestiging</div><button class="btn" id="xm">Meldingen exporteren</button><button class="btn" id="xc">Controles exporteren</button></div>
+<div class="card"><b>Verwijderde meldingen</b><div class="mu">Verwijderen is verbergen: de melding is altijd te herstellen.</div><div id="ov3" style="margin-top:6px"></div></div>
+</section>
+
+<section id="auto" class="hide">
+<div class="card hide" id="addcard">
+<label>Nieuw voertuig voor de gekozen vestiging: kenteken</label><input id="kent" placeholder="AB-123-C" autocapitalize="characters">
+<label>Type</label><select id="type"><option>Vrachtwagen 3 assen</option><option>Vrachtwagen 2 assen</option><option>Bus / bestelbus</option></select>
+<label>Omschrijving (optioneel)</label><input id="vomsch" placeholder="Bijv. MAN bakwagen">
+<button class="btn" id="addv">Voertuig toevoegen</button>
+</div>
+<div class="card hide" id="vestcard"><label>Nieuwe vestiging</label><input id="nvest" placeholder="Naam van de vestiging"><button class="btn" id="avest">Vestiging toevoegen</button></div>
+<div class="mu hide" id="ahint" style="margin:0 0 6px">Tik op een kenteken om het aan te passen.</div>
+<div id="vlist"></div>
+<div class="card" id="lgn" style="margin-top:12px"><b>🔒 Teamleider</b><label>Code</label><input id="code" type="password" autocomplete="off" autocapitalize="characters"><button class="btn" id="lgin">Inloggen</button></div>
+<div class="mu hide" id="lgd" style="margin-top:12px">✅ Teamleider ingelogd <button class="dl" id="lgout">Uitloggen</button></div>
+</section>
+<div style="margin-top:16px"><button class="dl" id="lout" style="margin:0">Uitloggen</button></div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL="https://vpcmgjualfckjnlqxgiw.supabase.co";
+const SUPABASE_KEY="sb_publishable_KlynUwgtQztqK0yKnJ6GJA_E6wcKNL1";
+const BUCKET="schade-fotos";
+let CODE="",ROLE="";
+(function(){
+const SB=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const COLS=["vehicles","reports","checks","settings"],L={vehicles:[],reports:[],checks:[],settings:[]};
+let ST={vehicles:{},reports:{},checks:{},settings:{}},T=null,SIG="";
+/* alle toegang loopt via de beveiligde functie klok_api; de code wordt in de database gecontroleerd */
+async function call(a,p,code){
+  const {data,error}=await SB.rpc("klok_api",{p_code:code===undefined?CODE:code,p_action:a,p_payload:p||{}});
+  if(error)throw error;
+  if(data&&data.err)throw Object.assign(new Error(data.err),{code:data.err});
+  return data;
+}
+const snap=c=>({docs:Object.keys(ST[c]).map(id=>({id,exists:true,data:()=>ST[c][id]}))});
+const emit=c=>L[c].forEach(f=>{try{f(snap(c))}catch(e){}});
+const hErr=e=>{if(e&&e.code==="AUTH"){doLock();note("Je code is niet meer geldig. Log opnieuw in.")}};
+async function pull(){
+  if(document.hidden&&SIG)return;
+  const o=await call("load");const s=JSON.stringify(o.data);
+  if(s===SIG)return;
+  SIG=s;ST=o.data;COLS.forEach(c=>{ST[c]=ST[c]||{};emit(c)});
+}
+const DB={
+  collection:n=>({
+    onSnapshot(cb){L[n].push(cb);cb(snap(n));return()=>{}},
+    async add(d){const o=await call("add",{col:n,data:d});ST[n][o.id]=o.data;SIG="";emit(n);return o},
+    doc:id=>({
+      async update(d){await call("update",{col:n,id,data:d});ST[n][id]=Object.assign({},ST[n][id],d);SIG="";emit(n)},
+      async set(d){await call("set",{col:n,id,data:d});ST[n][id]=d;SIG="";emit(n)}
+    })
+  }),
+  async login(c){const o=await call("login",{},c);return o.role||""},
+  start(){pull().catch(hErr);clearInterval(T);T=setInterval(()=>pull().catch(hErr),10000)},
+  stop(){clearInterval(T);SIG="";ST={vehicles:{},reports:{},checks:{},settings:{}};COLS.forEach(emit)}
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&LOGGED)pull().catch(hErr)});
+/* foto: eerst in de browser verkleinen (max. 1200 px breed, JPEG 0.75), dan uploaden naar Supabase Storage */
+function shrink(f){
+  return new Promise((ok,no)=>{
+    const im=new Image(),u=URL.createObjectURL(f);
+    im.onload=()=>{
+      const s=Math.min(1,1200/im.width),c=document.createElement("canvas");
+      c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(b=>b?ok(b):no(new Error("Foto verkleinen mislukt")),"image/jpeg",0.75);
+    };
+    im.onerror=()=>no(new Error("Foto lezen mislukt"));
+    im.src=u;
+  });
+}
+const AS={async upload(f){
+  const blob=await shrink(f),name=crypto.randomUUID()+".jpg";
+  const {error}=await SB.storage.from(BUCKET).upload(name,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});
+  if(error)throw error;
+  return {url:SB.storage.from(BUCKET).getPublicUrl(name).data.publicUrl};
+}};
+const DLS={async save({filename,data}){const u=URL.createObjectURL(data),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+const US={async id(){return ROLE}};
+window.claude={use:async n=>({db:DB,assets:AS,user:US,downloads:DLS}[n]||null)};
+window.DB=DB;
+})();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let db=null,assets=null,vehicles=[],reports=[],checks=[],pickP=null,BAK=0,NM={},ADM=false,CUR="Almere",VESTS=["Almere"],ALL=[],UID=null,DL=null,FAIL=0,LOGGED=false;
+try{CUR=localStorage.getItem("vest")||CUR}catch(e){}
+const VV=()=>vehicles.filter(v=>(v.vest||"Almere")===CUR),inV=id=>VV().some(v=>v.id===id),kv=(s,c)=>{if(c&&[...s.options].some(o=>o.value===c))s.value=c};
+const b2W=()=>Math.round(38+(2.5+(BAK||5))*34);
+function numMap(){const m={},c={};reports.filter(r=>r.status!=="opgelost").sort((a,b)=>a.ts-b.ts).forEach(r=>{c[r.vid]=(c[r.vid]||0)+1;m[r.id]=c[r.vid]});return m}
+const dnl=r=>new Date(r.datum||r.ts).toLocaleDateString("nl-NL");
+function note(t){const m=$("msg");m.textContent=t;m.classList.remove("hide");setTimeout(()=>m.classList.add("hide"),6000)}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["meld","lijst","drie","cont","over","auto"].forEach(s=>$(s).classList.toggle("hide",s!==b.dataset.t));
+});
+
+/* ---- 2D schema's ---- */
+const VIEWS=[["links","Linkerzijde",400,150],["rechts","Rechterzijde",400,150],["boven","Bovenkant",400,110],["voor","Voorkant",120,150],["achter","Achterkant",120,150]];
+const kind=t=>/3|4/.test(t||"")?"b3":/Vrachtwagen/.test(t||"")?"b2":"van";
+const WH=xs=>xs.map(x=>`<circle class="t" cx="${x}" cy="128" r="19"/><circle class="g" cx="${x}" cy="128" r="9"/>`).join("");
+function skv(){
+  const P=(x,y,z)=>[30+x*40+z*20,215-y*30-x*4.4-z*10],q=a=>a.map(p=>P(...p).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const pg=(a,c)=>`<polygon class='${c}' points='${q(a)}'/>`,ln=a=>`<polyline class='l' points='${q(a)}'/>`;
+  const wl=x=>{const[a,b]=P(x,.5,0),[c,d]=P(x,.5,.35);return `<ellipse class='t' cx='${c}' cy='${d}' rx='19' ry='15' opacity='.3'/><ellipse class='f' cx='${a}' cy='${b}' rx='19' ry='15'/><ellipse class='g' cx='${a}' cy='${b}' rx='9' ry='7'/>`};
+  return `<defs><filter id='sk'><feTurbulence baseFrequency='.04' numOctaves='2' seed='4'/><feDisplacementMap in='SourceGraphic' scale='2'/></filter></defs><g>`
+  +pg([[-.5,0,-.3],[8.6,0,-.3],[8.6,0,2.3],[-.5,0,2.3]],'sh')
+  +pg([[0,.5,0],[0,.5,2],[0,1.3,2],[0,1.3,0]],'f')+pg([[0,.8,.4],[0,1.2,.4],[0,1.2,1.6],[0,.8,1.6]],'g')
+  +pg([[0,.95,.05],[0,1.2,.05],[0,1.2,.4],[0,.95,.4]],'y')+pg([[0,.95,1.6],[0,1.2,1.6],[0,1.2,1.95],[0,.95,1.95]],'y')
+  +pg([[0,1.3,0],[.9,1.45,0],[.9,1.45,2],[0,1.3,2]],'f')+pg([[.9,1.45,.1],[1.9,2.45,.1],[1.9,2.45,1.9],[.9,1.45,1.9]],'g')
+  +pg([[1.9,2.45,0],[2.4,2.8,0],[2.4,2.8,2],[1.9,2.45,2]],'f')+pg([[2.4,2.8,0],[7.4,2.8,0],[7.4,2.8,2],[2.4,2.8,2]],'f')
+  +pg([[7.5,.9,.1],[8.3,.9,.1],[8.3,.9,1.9],[7.5,.9,1.9]],'g')+ln([[7.5,.9,0],[8.3,.9,0]])+ln([[8.3,.9,.1],[8.3,.6,.1]])
+  +pg([[0,.5,0],[0,1.3,0],[.9,1.45,0],[1.9,2.45,0],[2.4,2.8,0],[7.4,2.8,0],[7.5,2.6,0],[7.5,.55,0]],'f')
+  +pg([[1.4,1.65,0],[2.3,1.65,0],[2.3,2.45,0],[1.7,2.45,0]],'g')+pg([[3.6,1.8,0],[5,1.8,0],[5,2.5,0],[3.6,2.5,0]],'g')
+  +ln([[2.4,.7,0],[2.4,2.7,0]])+ln([[3.4,.7,0],[3.4,2.7,0]])+ln([[5.2,.7,0],[5.2,2.7,0]])+ln([[.6,1.5,0],[7.4,1.5,0]])
+  +pg([[1.9,1.9,-.2],[2.1,1.9,-.2],[2.1,2.3,-.2],[1.9,2.3,-.2]],'g')
+  +wl(1.2)+wl(5.8)+`</g><text class='tx' x='40' y='240'>Stuuras</text><path class='l' d='M78 228V214'/><text class='tx' x='225' y='232'>Aandrijfas</text><path class='l' d='M262 220V198'/><text class='tx' x='392' y='132'>Laadklep</text><path class='l' d='M390 135L376 143'/>`;
+}
+function sk(k){
+  if(k==="van")return skv();
+  const b3=k==="b3",L=b3?10.5:7.5,P=(x,y,z)=>[30+x*36+z*20,215-y*28-x*4-z*10],q=a=>a.map(p=>P(...p).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const pg=(a,c)=>`<polygon class='${c}' points='${q(a)}'/>`,ln=a=>`<polyline class='l' points='${q(a)}'/>`;
+  const wl=x=>{const[a,b]=P(x,.5,0),[c,d]=P(x,.5,.35);return `<ellipse class='t' cx='${c}' cy='${d}' rx='19' ry='15' opacity='.3'/><ellipse class='f' cx='${a}' cy='${b}' rx='19' ry='15'/><ellipse class='g' cx='${a}' cy='${b}' rx='9' ry='7'/>`};
+  return `<defs><filter id='sk'><feTurbulence baseFrequency='.04' numOctaves='2' seed='4'/><feDisplacementMap in='SourceGraphic' scale='2'/></filter></defs><g>`
+  +pg([[-.5,0,-.3],[L+.5,0,-.3],[L+.5,0,2.8],[-.5,0,2.8]],'sh')+pg([[0,.75,.6],[L,.75,.6],[L,1,.6],[0,1,.6]],'g')
+  +pg([[2.2,1,0],[L,1,0],[L,3.6,0],[2.2,3.6,0]],'f')+pg([[2.2,3.6,0],[L,3.6,0],[L,3.6,2.5],[2.2,3.6,2.5]],'f')+pg([[2.2,1,0],[2.2,1,2.5],[2.2,3.6,2.5],[2.2,3.6,0]],'f')
+  +pg([[2.4,1.2,0],[3.4,1.2,0],[3.4,3.3,0],[2.4,3.3,0]],'f')+(b3?[4.9,6.6,8.3,9.9]:[3.9,5.1,6.3]).map(x=>ln([[x,1,0],[x,3.6,0]])).join('')
+  +pg([[0,.9,0],[0,.9,2.5],[0,3,2.5],[0,3,0]],'f')+pg([[0,.9,0],[2,.9,0],[2,3,0],[0,3,0]],'f')+pg([[0,3,0],[2,3,0],[2,3,2.5],[0,3,2.5]],'f')
+  +pg([[.3,3,.1],[2,3,.1],[2,3.45,.1],[.3,3.45,.1]],'f')+pg([[.3,3.45,.1],[2,3.45,.1],[2,3.45,2.4],[.3,3.45,2.4]],'f')
+  +pg([[0,1.9,.15],[0,2.8,.15],[0,2.8,2.35],[0,1.9,2.35]],'g')+pg([[0,1.1,.5],[0,1.7,.5],[0,1.7,2],[0,1.1,2]],'g')+pg([[-.1,.4,0],[-.1,.4,2.5],[-.1,.9,2.5],[-.1,.9,0]],'g')
+  +pg([[.7,1.9,0],[1.7,1.9,0],[1.7,2.8,0],[.7,2.8,0]],'g')+ln([[1.8,1,0],[1.8,2.9,0]])
+  +pg([[0,.95,.1],[0,1.25,.1],[0,1.25,.5],[0,.95,.5]],'y')+pg([[0,.95,2],[0,1.25,2],[0,1.25,2.4],[0,.95,2.4]],'y')
+  +wl(1.3)+(b3?wl(7.7)+wl(9):wl(5.9))+`</g><text class='tx' x='40' y='240'>Stuuras</text><path class='l' d='M80 228V214'/>${b3?`<text class='tx' x='280' y='226'>Tandemassen</text><path class='l' d='M331 214V192'/>`:`<text class='tx' x='205' y='226'>Aandrijfas</text><path class='l' d='M242 214V198'/>`}`;
+}
+function vs(v){
+  const X=m=>(15+m*44).toFixed(1),Y=m=>(148-m*44).toFixed(1),pt=a=>a.map(p=>X(p[0])+' '+Y(p[1])).join('L');
+  const wh=m=>{const cx=15+m*44,cy=125;return `<circle class="t" cx="${cx}" cy="${cy}" r="23"/><circle class="f" cx="${cx}" cy="${cy}" r="13"/><circle class="g" cx="${cx}" cy="${cy}" r="5"/><path class="l" d="M${cx-29} ${cy}A29 29 0 0 1 ${cx+29} ${cy}"/>`};
+  let s=`<path class="f" d="M${X(.08)} ${Y(.35)}L${X(0)} ${Y(.6)}L${X(0)} ${Y(1)}Q${X(.02)} ${Y(1.14)} ${X(.18)} ${Y(1.17)}L${X(1.2)} ${Y(1.3)}L${X(2.1)} ${Y(2.2)}Q${X(2.45)} ${Y(2.7)} ${X(3.05)} ${Y(2.78)}L${X(7.3)} ${Y(2.8)}Q${X(7.5)} ${Y(2.8)} ${X(7.5)} ${Y(2.6)}L${X(7.5)} ${Y(.55)}L${X(7.35)} ${Y(.4)}Z"/>`
+  +`<path class="g" d="M${pt([[1.3,1.55],[2.05,2.15],[2.5,2.15],[2.5,1.55]])}Z"/><path class="g" d="M${pt([[3.3,1.55],[5.6,1.55],[5.6,2.4],[3.3,2.4]])}Z"/><path class="g" d="M${pt([[0,.4],[7.35,.4],[7.5,.55],[7.5,.65],[0,.65]])}Z"/>`
+  +`<path class="l" d="M${pt([[1.15,.7],[1.25,1.5]])}M${pt([[2.5,.65],[2.5,2.1]])}M${pt([[3,.65],[3,2.75]])}M${pt([[5.9,.65],[5.9,2.75]])}M${pt([[.3,1.25],[7.4,1.25]])}"/>`
+  +`<rect class="g" x="${X(2.15)}" y="${Y(1.4)}" width="9" height="3"/><rect class="g" x="${X(3.1)}" y="${Y(1.4)}" width="9" height="3"/><rect class="g" x="${X(1)}" y="${Y(1.9)}" width="8" height="14"/><rect class="r" x="${X(7.42)}" y="${Y(1.6)}" width="6" height="22"/>`
+  +`<rect class="g" x="${X(7.5)}" y="${Y(.9)}" width="40" height="4"/><path class="l" d="M${X(7.7)} ${Y(.9)}V${Y(.5)}"/>`
+  +`<path class="y" d="M${pt([[.02,.85],[.55,.93],[.55,1.1],[.08,1.1]])}Z"/><path class="g" d="M${pt([[0,.35],[.5,.35],[.55,.62],[0,.62]])}Z"/><circle class="f" cx="${X(.25)}" cy="${Y(.48)}" r="2.5"/><path class="l" d="M${pt([[.15,1.14],[1.2,1.29]])}M${pt([[1.35,1.9],[1.15,2.02]])}"/><rect class="g" x="${X(.9)}" y="${Y(2.3)}" width="9" height="15" rx="2"/><rect class="y" x="${X(.9)}" y="${Y(1.2)}" width="4" height="2"/>`+wh(1.1)+wh(5.6)
+  +`<path class="l" d="M${X(0)} 184H${X(7.5)}M${X(0)} 178V190M${X(7.5)} 178V190M7 148V${Y(2.8)}M3 148H11M3 ${Y(2.8)}H11M${X(1.1)} 160V152M${X(5.6)} 160V152"/>`;
+  const mx=x=>v==="rechts"?400-x:x,T=(x,y,t)=>`<text class="tx" text-anchor="middle" x="${mx(x)}" y="${y}">${t}</text>`;
+  return (v==="rechts"?`<g transform="translate(400 0) scale(-1 1)">${s}</g>`:s)+T(63,171,"Stuuras")+T(261,171,"Aandrijfas")+T(372,100,"Laadklep")+T(180,200,"Busje ca. 7,5 m")+T(26,64,"2,8 m");
+}
+function ts(v,k){
+  const b3=k==="b3",L=b3?10.5:7.5,W=b3?400:290,X=m=>(24+m*34).toFixed(1),Y=m=>(148-m*34).toFixed(1),pt=a=>a.map(p=>X(p[0])+' '+Y(p[1])).join('L');
+  const wh=m=>{const cx=24+m*34,cy=130;return `<circle class="t" cx="${cx}" cy="${cy}" r="18"/><circle class="f" cx="${cx}" cy="${cy}" r="10"/><circle class="g" cx="${cx}" cy="${cy}" r="4"/><path class="l" d="M${cx-23} ${cy}A23 23 0 0 1 ${cx+23} ${cy}"/>`};
+  const ax=b3?[7.7,9]:[5.9],tm=b3?8.35:5.9,bw=((L-2.5)*34).toFixed(1);
+  let s=`<path class="f" d="M${X(0)} ${Y(.4)}L${X(0)} ${Y(1)}L${X(.12)} ${Y(2)}Q${X(.25)} ${Y(2.95)} ${X(.6)} ${Y(3.1)}L${X(2.05)} ${Y(3.1)}L${X(2.05)} ${Y(.9)}L${X(.45)} ${Y(.9)}L${X(.45)} ${Y(.4)}Z"/>`
+  +`<path class="f" d="M${pt([[1.1,3.1],[1.3,3.62],[2.5,3.62],[2.5,1.2],[2.05,1.2],[2.05,3.1]])}Z"/>`
+  +`<rect class="f" x="${X(2.5)}" y="${Y(3.7)}" width="${bw}" height="83.3"/><path class="l" d="M${X(2.6)} ${Y(3.6)}H${X(L-.1)}"/>`
+  +`<rect class="g" x="${X(.45)}" y="${Y(1.25)}" width="${((L-.6)*34).toFixed(1)}" height="10.2"/><rect class="g" x="${X(3)}" y="${Y(.95)}" width="68" height="14"/>`
+  +`<rect class="g" x="${X(L-.5)}" y="${Y(1.05)}" width="18" height="10"/><rect class="g" x="${X(L-.1)}" y="${Y(.75)}" width="12" height="5"/>`
+  +`<rect class="l" x="${X(3.1)}" y="${Y(1.5)}" width="16" height="7"/><rect class="l" x="${X(L-1.4)}" y="${Y(1.5)}" width="16" height="7"/>`
+  +`<path class="g" d="M${pt([[.25,1.95],[.4,2.75],[1.35,2.75],[1.35,1.95]])}Z"/><path class="g" d="M${pt([[0,.4],[0,1],[.45,1],[.45,.4]])}Z"/>`
+  +`<path class="l" d="M${pt([[1.55,.95],[1.55,3.05]])}M${pt([[.2,1],[.25,1.95]])}"/><rect class="g" x="${X(1.4)}" y="${Y(1.7)}" width="8" height="3"/><rect class="g" x="${X(0)}" y="${Y(2.7)}" width="7" height="20"/><rect class="y" x="${X(0)}" y="${Y(.95)}" width="6" height="9"/>`
+  +wh(1.3)+ax.map(wh).join('')
+  +`<path class="l" d="M${X(2.7)} 63H${X(L-.2)}M${X(2.7)} 59V67M${X(L-.2)} 59V67M${X(0)} 184H${X(L)}M${X(0)} 178V190M${X(L)} 178V190M${X(1.3)} 160V152M${X(tm)} 160V152"/>`;
+  const mx=x=>v==="rechts"?W-x:x,T=(x,y,t)=>`<text class="tx" text-anchor="middle" x="${mx(+x)}" y="${y}">${t}</text>`;
+  return (v==="rechts"?`<g transform="translate(${W} 0)scale(-1 1)">${s}</g>`:s)+T(X(1.3),171,"Stuuras")+T(X(tm),171,b3?"Tandemassen":"Aandrijfas")+T(X(L/2),200,"Totaal ca. "+(b3?"10,5":"7,5")+" m")+T(X((2.5+L)/2),59,"Bak ca. "+(L-2.5)+" m");
+}
+function tv(v){
+  const L=2.5+(BAK||5),W=b2W(),X=m=>(24+m*34).toFixed(1),Y=m=>(148-m*34).toFixed(1),pt=a=>a.map(p=>X(p[0])+' '+Y(p[1])).join('L');
+  const wh=m=>{const cx=24+m*34,cy=130;let b='';for(let i=0;i<8;i++){const a=i*Math.PI/4;b+=`<circle class="l" cx="${(cx+7*Math.cos(a)).toFixed(1)}" cy="${(cy+7*Math.sin(a)).toFixed(1)}" r="1.2"/>`}return `<circle class="f" cx="${cx}" cy="${cy}" r="18"/><circle class="l" cx="${cx}" cy="${cy}" r="14"/><circle class="f" cx="${cx}" cy="${cy}" r="11"/><circle class="vg" cx="${cx}" cy="${cy}" r="4"/>${b}<path class="l" d="M${cx-24} ${cy+8}V${cy-6}A24 24 0 0 1 ${cx+24} ${cy-6}V${cy+8}"/>`};
+  let s=`<rect class="f" x="${X(2.5)}" y="${Y(3.7)}" width="${((L-2.5)*34).toFixed(1)}" height="83.3"/>`
+  +[4,5,6,7,8].filter(m=>m<L-.3).map(m=>`<path class="l" d="M${X(m)} ${Y(3.7)}V${Y(1.25)}"/>`).join('')
+  +`<path class="l" d="M${X(2.5)} ${Y(3.62)}H${X(L)}M${X(2.5)} ${Y(1.35)}H${X(L)}"/><rect class="f" x="${X(2.7)}" y="${Y(3.55)}" width="30.6" height="71.4" rx="2"/><rect class="vg" x="${X(3.4)}" y="${Y(2.2)}" width="8" height="5"/>`
+  +[3.3,2.5,1.7].map(m=>`<rect class="vg" x="${X(L)}" y="${Y(m)}" width="4" height="8"/>`).join('')
+  +`<path class="l" d="M${pt([[L-.6,1.2],[L-.1,1.2],[L+.15,.8],[L-.05,.55]])}"/><rect class="vg" x="${X(L-.6)}" y="${Y(1.2)}" width="14" height="8"/>`
+  +`<rect class="f" x="${X(.45)}" y="${Y(1.25)}" width="${((L-.6)*34).toFixed(1)}" height="10"/><rect class="f" x="${X(3.2)}" y="${Y(.95)}" width="48" height="16" rx="3"/><path class="l" d="M${X(3.6)} ${Y(.95)}v16M${X(4.3)} ${Y(.95)}v16"/>`
+  +`<rect class="f" x="${X(1.95)}" y="${Y(1.15)}" width="27.2" height="17"/>`+[0,1,2,3].map(i=>`<path class="l" d="M${X(2.05+i*.18)} ${Y(1.1)}v14"/>`).join('')
+  +`<path class="f" d="M${X(0)} ${Y(.4)}L${X(0)} ${Y(1)}L${X(.12)} ${Y(2)}Q${X(.25)} ${Y(2.95)} ${X(.6)} ${Y(3.1)}L${X(2.05)} ${Y(3.1)}L${X(2.05)} ${Y(.9)}L${X(.45)} ${Y(.9)}L${X(.45)} ${Y(.4)}Z"/>`
+  +`<path class="f" d="M${pt([[1.1,3.1],[1.3,3.62],[2.5,3.62],[2.5,1.2],[2.05,1.2],[2.05,3.1]])}Z"/>`
+  +`<path class="f" d="M${pt([[.28,1.95],[.42,2.78],[1.35,2.78],[1.35,1.95]])}Z"/><rect class="f" x="${X(.95)}" y="${Y(1.9)}" width="15" height="17" rx="2"/>`
+  +`<path class="l" d="M${pt([[1.55,.95],[1.55,3.05]])}M${pt([[.2,1],[.25,1.95]])}M${pt([[.05,1.5],[.3,1.5]])}M${pt([[.05,1.7],[.3,1.7]])}"/><rect class="vg" x="${X(1.4)}" y="${Y(1.6)}" width="8" height="3"/>`
+  +`<rect class="vg" x="${X(-.05)}" y="${Y(2.8)}" width="8" height="24" rx="2"/><rect class="y" x="${X(0)}" y="${Y(.95)}" width="6" height="9"/><rect class="vg" x="${X(-.05)}" y="${Y(.65)}" width="17" height="9"/>`
+  +wh(1.3)+wh(L-1.6)
+  +`<path class="l" d="M${X(2.7)} 63H${X(L-.2)}M${X(2.7)} 59V67M${X(L-.2)} 59V67M${X(0)} 184H${X(L)}M${X(0)} 178V190M${X(L)} 178V190M${X(1.3)} 160V152M${X(L-1.6)} 160V152"/>`;
+  const mx=x=>v==="rechts"?W-x:x,T=(x,y,t)=>`<text class="tx" text-anchor="middle" x="${mx(+x)}" y="${y}">${t}</text>`;
+  return (v==="rechts"?`<g transform="translate(${W} 0)scale(-1 1)">${s}</g>`:s)+T(X(1.3),171,"Stuuras")+T(X(L-1.6),171,"Aandrijfas")+T(X(L/2),200,"Totaal ca. "+L.toFixed(1).replace(".",",")+" m")+T(X((2.5+L)/2),59,"Bak ca. "+(L-2.5).toFixed(1).replace(".",",")+" m");
+}
+function fr(k,v){
+  const van=k==="van",G=k==="b2"?"vg":"g",X=m=>(60+m*34).toFixed(1),Y=m=>(148-m*34).toFixed(1);
+  const R=(m1,m2,y1,y2,c,rx)=>`<rect class="${c}" x="${X(m1)}" y="${Y(y2)}" width="${((m2-m1)*34).toFixed(1)}" height="${((y2-y1)*34).toFixed(1)}" rx="${rx||0}"/>`;
+  const S=(m1,m2,y1,y2,c,rx)=>R(-m2,-m1,y1,y2,c,rx)+R(m1,m2,y1,y2,c,rx);
+  const wl=van?S(.85,1.15,0,.95,"t"):S(1,1.3,0,1,"t");
+  if(v==="voor"){
+    if(van)return wl+R(-1,1,.4,2.8,"f",10)+R(-.85,.85,1.5,2.55,G,4)+`<path class="l" d="M${X(-1)} ${Y(1.4)}H${X(1)}"/>`+R(-.4,.4,.8,1.25,G,2)+`<circle class="f" cx="60" cy="${Y(1.45)}" r="4"/>`+S(.45,.95,.85,1.2,"y",2)+R(-1,1,.4,.7,"vg",3)+R(-.3,.3,.45,.65,"f",1)+S(1,1.2,1.6,2.3,"vg",2);
+    return wl+R(-1.25,1.25,1.25,3.7,"f")+`<path class="f" d="M${X(-1.15)} ${Y(3.1)}L${X(-1)} ${Y(3.62)}H${X(1)}L${X(1.15)} ${Y(3.1)}Z"/>`+R(-1.25,1.25,.9,3.1,"f",5)+R(-1.1,1.1,1.95,2.95,G,4)+`<path class="l" d="M${X(-1.1)} ${Y(2.9)}L${X(-.1)} ${Y(2.1)}M${X(1.1)} ${Y(2.9)}L${X(.1)} ${Y(2.1)}"/>`+R(-.7,.7,1.15,1.85,G,2)+[0,1,2,3].map(i=>`<path class="l" d="M${X(-.7)} ${Y(1.25+i*.15)}H${X(.7)}"/>`).join('')+`<circle class="f" cx="60" cy="${Y(1.95)}" r="4"/>`+S(.75,1.2,1.1,1.45,"y",2)+S(1.28,1.45,1.9,2.8,"vg",2)+R(-1.25,1.25,.4,1,"vg",3)+R(-.35,.35,.55,.8,"f",1);
+  }
+  if(van)return wl+R(-1,1,.4,2.8,"f",8)+`<path class="l" d="M60 ${Y(2.8)}V${Y(.7)}"/>`+S(.1,.9,1.6,2.5,G,3)+S(.9,1,1,2,"r",1)+R(-.15,-.08,1.2,1.5,"vg")+R(.08,.15,1.2,1.5,"vg")+R(-.95,.95,.75,.9,"vg")+R(-.3,.3,.5,.7,"f",1)+R(-1,1,.4,.55,"vg",2);
+  return wl+R(-1.25,1.25,1.25,3.7,"f")+`<path class="l" d="M60 ${Y(3.7)}V${Y(1.25)}M${X(-1.25)} ${Y(3.55)}H${X(1.25)}M${X(-1.25)} ${Y(1.4)}H${X(1.25)}"/>`+R(-.15,-.08,2.1,2.5,"vg")+R(.08,.15,2.1,2.5,"vg")+[3.3,2.5,1.7].map(m=>S(1.2,1.25,m,m+.25,"vg")).join('')+S(.95,1.25,1.4,1.9,"r",2)+R(-1.2,1.2,1,1.25,"vg")+S(.8,.95,.55,1,"l")+R(-1.1,1.1,.6,.8,"vg",1)+R(-.35,.35,.85,1.1,"f",1);
+}
+function draw(k,v){
+  if(v==="voor"||v==="achter")return fr(k,v);
+  if(v==="schuin")return sk(k);
+  const van=k==="van",W=k==="b2"?b2W():400,ax=k==="b3"?[50,285,335]:k==="b2"?[50,W-100]:[70,310];
+  if(van&&(v==="links"||v==="rechts"))return vs(v);
+  if(k==="b2"&&(v==="links"||v==="rechts"))return tv(v);
+  if(!van&&(v==="links"||v==="rechts"))return ts(v,k);
+  if(v==="links"||v==="rechts"){
+    let s=van?'<path class="f" d="M12 112V82Q12 72 26 68L58 50Q68 36 86 36H372Q388 36 388 52V112Z"/><path class="g" d="M66 52L82 40H120V68H58Z"/><path class="l" d="M126 40V108"/>'
+      :'<path class="f" d="M10 112V62Q10 54 20 50L34 32H84V112Z"/><path class="g" d="M20 52L34 38H66V66H16Z"/><rect class="f" x="90" y="22" width="'+(W-102)+'" height="86"/>';
+    if(!van){const n=W>300?6:4;for(let i=1;i<n;i++){const x=90+i*(W-102)/n;s+=`<path class="l" d="M${x} 26V104"/>`}s+='<path class="l" d="M50 38V108M36 72H46"/><rect class="g" x="100" y="112" width="40" height="12"/>'}
+    s+='<rect class="g" x="10" y="108" width="'+(W-20)+'" height="8"/><rect class="g" x="'+(W-14)+'" y="104" width="12" height="5"/>'+WH(ax);
+    return v==="rechts"?`<g transform="translate(${W} 0) scale(-1 1)">${s}</g>`:s;
+  }
+  if(v==="boven"){
+    let s=van?'<rect class="f" x="10" y="18" width="378" height="74" rx="10"/><path class="l" d="M64 18V92"/>'
+      :'<rect class="f" x="10" y="20" width="76" height="70" rx="8"/><path class="g" d="M16 26H34V84H16Z"/><rect class="f" x="90" y="14" width="'+(W-102)+'" height="82"/>';
+    ax.forEach(x=>s+=`<rect class="t" x="${x-14}" y="5" width="28" height="9"/><rect class="t" x="${x-14}" y="96" width="28" height="9"/>`);
+    return s;
+  }
+  if(v==="voor"){
+    return (van?"":'<rect class="f" x="14" y="8" width="92" height="40"/>')+`<rect class="f" x="20" y="${van?34:30}" width="80" height="${van?78:82}" rx="8"/><rect class="g" x="26" y="${van?40:36}" width="68" height="30" rx="4"/><rect class="g" x="32" y="76" width="56" height="20"/><path class="l" d="M32 82H88M32 88H88"/><circle class="y" cx="30" cy="104" r="5"/><circle class="y" cx="90" cy="104" r="5"/><rect class="g" x="16" y="110" width="88" height="9"/><rect class="t" x="8" y="118" width="15" height="30"/><rect class="t" x="97" y="118" width="15" height="30"/><rect class="g" x="6" y="44" width="8" height="26"/><rect class="g" x="106" y="44" width="8" height="26"/>`;
+  }
+  return `<rect class="f" x="18" y="${van?30:10}" width="84" height="${van?82:102}"/><path class="l" d="M60 ${van?30:10}V112"/><rect class="r" x="20" y="92" width="9" height="14"/><rect class="r" x="91" y="92" width="9" height="14"/><rect class="g" x="22" y="112" width="76" height="5"/><rect class="g" x="24" y="119" width="72" height="8"/><rect class="t" x="8" y="120" width="14" height="28"/><rect class="t" x="98" y="120" width="14" height="28"/>`;
+}
+const lv=e=>({licht:"klein",matig:"middel",zwaar:"groot"}[e]||e);
+const okUrl=u=>/^(\/_blob\/[\w.\-]+|https:\/\/vpcmgjualfckjnlqxgiw\.supabase\.co\/storage\/v1\/object\/public\/schade-fotos\/[\w\-]+\.jpg)$/.test(u||"");
+const gal=r=>(r.fotos&&r.fotos.length?r.fotos:(r.foto?[r.foto]:[])).filter(okUrl).map(u=>`<img class="ph" src="${esc(u)}" alt="Foto van de schade">`).join("");
+function schema(box,type,pins,pick,onPick,onPin){
+  const k=kind(type);
+  box.innerHTML=VIEWS.map(([id,lb,w0,h0])=>{const w=(k==="b2"&&/^(links|rechts|boven)$/.test(id))?b2W():w0,h=/^(links|rechts)$/.test(id)?205:h0;
+    const ps=pins.filter(r=>r.pin&&r.pin.v===id).map(r=>`<div class="pin ${esc(r.ernst)}" data-id="${esc(r.id)}" style="left:${+r.pin.x*100}%;top:${+r.pin.y*100}%;"">${NM[r.id]||""}</div>`).join("");
+    const pk=pick&&pick.v===id?`<div class="pin pick ${(document.getElementById("ernst")||{}).value||"licht"}" style="left:${pick.x*100}%;top:${pick.y*100}%"></div>`:"";
+    return `<div class="sv" data-v="${id}" style="grid-area:${id}"><div class="lb">${lb}</div><div class="cv" style="aspect-ratio:${w}/${h}"><svg viewBox="0 0 ${w} ${h}"><g${(k==="b2"&&/^(links|rechts|voor|achter)$/.test(id))?"":' filter="url(#pc)"'}>${draw(k,id)}${id==="schuin"?"":`<path class="l" d="M2 148H${w-2}" opacity=".5"/>`}</g></svg>${ps}${pk}</div></div>`;
+  }).join("");
+  box.querySelectorAll(".cv").forEach(cv=>cv.onclick=e=>{
+    const pe=e.target.closest(".pin[data-id]");
+    if(pe){onPin&&onPin(pe.dataset.id);return}
+    if(!onPick)return;
+    const b=cv.getBoundingClientRect();
+    onPick({v:cv.parentNode.dataset.v,x:+((e.clientX-b.left)/b.width).toFixed(3),y:+((e.clientY-b.top)/b.height).toFixed(3)});
+  });
+}
+function showPin(id){
+  const r=reports.find(x=>x.id===id);if(!r)return;
+  const d=new Date(r.ts).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"});
+  $("pinfo").innerHTML=`<div class="card"><div class="row"><b>${NM[r.id]?"#"+NM[r.id]+" ":""}${esc(r.soort||r.plek)}</b><span class="tag ${esc(r.ernst)}">${esc(lv(r.ernst))}</span></div><div class="mu">${esc(r.plek)} · 📅 ${esc(dnl(r))} · ${esc(r.naam||"onbekend")} · ${esc(r.status)}</div>${r.lampen&&r.lampen.length?`<div class="mu">Lampjes: ${esc(r.lampen.join(", "))}</div>`:""}<div style="margin-top:6px">${esc(r.oms)}</div><div class="gl">${gal(r)}</div></div>`;
+}
+function sync(){
+  const a=vehicles.find(v=>v.id===$("veh").value),b=vehicles.find(v=>v.id===$("v3").value);
+  const op=id=>reports.filter(r=>r.vid===id&&r.pin&&r.status!=="opgelost");
+  NM=numMap();BAK=a?a.bak:0;
+  schema($("pbox"),a?a.type:"",a?op(a.id):[],pickP,p=>{pickP=p;$("pinfo2").textContent="Plek gemarkeerd. Tik ergens anders om te verplaatsen.";sync()},null);
+  BAK=b?b.bak:0;$("cnt").textContent=b?reports.filter(r=>r.vid===b.id&&r.status!=="opgelost").length+" open meldingen":"";
+  schema($("vbox"),b?b.type:"",b?op(b.id):[],null,null,showPin);
+}
+$("veh").onchange=()=>{pickP=null;$("pinfo2").textContent="";sync()};
+$("ernst").onchange=sync;
+$("v3").onchange=()=>{$("pinfo").textContent="";sync()};
+
+/* ---- lijsten ---- */
+function renderVeh(){
+  const sel=$("veh"),cur=sel.value;
+  sel.innerHTML=VV().length?VV().map(v=>`<option value="${esc(v.id)}">${esc(v.kenteken)} · ${esc(v.type)}</option>`).join(""):'<option value="">Voeg eerst een voertuig toe</option>';
+  kv(sel,cur);
+  const c3=$("v3").value;$("v3").innerHTML=sel.innerHTML;kv($("v3"),c3);
+  const cc=$("cv").value;$("cv").innerHTML=sel.innerHTML;kv($("cv"),cc);
+  $("vlist").innerHTML=VV().map(v=>{
+    const n=reports.filter(r=>r.vid===v.id&&r.status!=="opgelost").length;
+    return `<div class="card row"><div>${ADM?`<input class="kin" data-id="${esc(v.id)}" value="${esc(v.kenteken)}" style="font-weight:700;width:170px">`:`<b>${esc(v.kenteken)}</b>`}<div class="mu">${esc(v.type)}${v.omschrijving?" · "+esc(v.omschrijving):""}</div>${kind(v.type)==="b2"&&!ADM&&v.bak?`<div class="mu">Bak: ${esc(v.bak)} m</div>`:""}${kind(v.type)==="b2"&&ADM?`<div class="mu">Bak (m): <input class="bk" data-id="${esc(v.id)}" type="number" step="0.1" value="${v.bak||""}" style="width:80px;padding:4px"></div>`:""}</div><div class="mu">${n} open</div></div>`;
+  }).join("")||'<div class="mu">Nog geen voertuigen.</div>';
+  document.querySelectorAll(".kin").forEach(i=>i.onchange=()=>{const k=i.value.trim().toUpperCase();if(k&&db)db.collection("vehicles").doc(i.dataset.id).update({kenteken:k}).catch(()=>note("Kenteken wijzigen is niet gelukt."))});
+  document.querySelectorAll(".bk").forEach(i=>i.onchange=()=>{const b=parseFloat(i.value);if(db)db.collection("vehicles").doc(i.dataset.id).update({bak:isNaN(b)?0:b}).catch(()=>note("Opslaan is niet gelukt."))});
+  renderOver();sync();
+}
+function renderRep(){
+  NM=numMap();renderOvz();
+  const f=$("filter").value;
+  const list=reports.filter(r=>(f==="alle"||r.status!=="opgelost")&&inV(r.vid)).sort((a,b)=>b.ts-a.ts);
+  $("items").innerHTML=list.map(r=>{
+    const v=vehicles.find(x=>x.id===r.vid);
+    const d=new Date(r.ts).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"});
+    return `<div class="card"><div class="row"><b>${NM[r.id]?"#"+NM[r.id]+" ":""}${esc(v?v.kenteken:"Onbekend voertuig")}</b><span class="tag ${esc(r.ernst)}">${esc(lv(r.ernst))}</span></div>
+    <div class="mu">${esc(r.soort||"")} · ${esc(r.plek)} · 📅 ${esc(dnl(r))} · ${esc(r.naam||"onbekend")}${r.km?" · "+esc(r.km)+" km":""}</div>${r.lampen&&r.lampen.length?`<div class="mu">Lampjes: ${esc(r.lampen.join(", "))}</div>`:""}
+    <div style="margin-top:6px">${esc(r.oms)}</div>
+    <div class="gl">${gal(r)}</div>
+    <div class="row" style="margin-top:10px"><span class="mu">Status: <b>${esc(r.status)}</b></span>
+    ${ADM?`<span><select data-id="${esc(r.id)}" class="st" style="width:auto"><option value="open">open</option><option value="in reparatie">in reparatie</option><option value="opgelost">opgelost</option></select><button class="dl" data-id="${esc(r.id)}">Verwijderen</button></span>`:""}</div></div>`;
+  }).join("")||'<div class="mu">Geen meldingen.</div>';
+  document.querySelectorAll(".st").forEach(s=>{
+    const r=reports.find(x=>x.id===s.dataset.id);if(r)s.value=r.status;
+    s.onchange=()=>db.collection("reports").doc(s.dataset.id).update({status:s.value,statusDoor:UID,statusTs:Date.now()}).catch(()=>note("Status wijzigen is niet gelukt."));
+  });
+  const two=(b,fn)=>b.onclick=()=>{if(b.dataset.s!=="1"){b.dataset.s="1";b.dataset.t=b.textContent;b.textContent="Zeker weten?";setTimeout(()=>{b.dataset.s="";b.textContent=b.dataset.t},4000);return}fn()};
+  document.querySelectorAll("button.dl[data-id]").forEach(b=>two(b,()=>db.collection("reports").doc(b.dataset.id).update({weg:true,wegDoor:UID,wegTs:Date.now()}).catch(()=>note("Verwijderen is niet gelukt."))));
+  two($("delall"),()=>reports.filter(r=>r.status==="opgelost"&&inV(r.vid)).forEach(r=>db.collection("reports").doc(r.id).update({weg:true,wegDoor:UID,wegTs:Date.now()}).catch(()=>note("Verwijderen is niet gelukt."))));
+}
+function tokOK(){try{const o=JSON.parse(localStorage.getItem("lg")||"null");if(o&&o.d===today()&&o.c)return o}catch(e){}return null}
+function saveTok(c,r){try{localStorage.setItem("lg",JSON.stringify({c,r,d:today()}))}catch(e){}}
+function applyLock(){$("lock").classList.toggle("hide",LOGGED);$("appbody").classList.toggle("hide",!LOGGED)}
+function doLock(){LOGGED=false;ADM=false;CODE="";ROLE="";UID=null;try{localStorage.removeItem("lg")}catch(e){}DB.stop();applyLock();applyAdm()}
+function applyAdm(){["addcard","vestcard","ahint","lgd","adminbar","navover"].forEach(i=>$(i).classList.toggle("hide",!ADM));$("lgn").classList.toggle("hide",ADM);if(!ADM&&!$("over").classList.contains("hide"))document.querySelector('nav button[data-t="meld"]').click();renderVest();renderVeh();renderRep()}
+async function inlog(c,box){
+  if(FAIL>=5){note("Te vaak geprobeerd. Wacht 30 seconden.");return}
+  let r="";try{r=await DB.login(c)}catch(e){note(e&&e.code==="LOCK"?"Te vaak geprobeerd. Probeer het over 10 minuten opnieuw.":"Geen verbinding met de server.");return}
+  if(r){CODE=c;ROLE=r;UID=r;LOGGED=true;ADM=r==="teamleider";saveTok(c,r);$(box).value="";DB.start();applyLock();applyAdm();note(ADM?"Teamleider ingelogd.":"Ingelogd als chauffeur.")}
+  else{FAIL++;setTimeout(()=>FAIL=0,30000);note("Onjuiste code.")}
+}
+$("lgin").onclick=()=>inlog($("code").value.trim().toUpperCase(),"code");
+$("lgout").onclick=doLock;
+$("lgo").onclick=()=>inlog($("lcode").value.trim().toUpperCase(),"lcode");
+$("lout").onclick=doLock;
+function renderVest(){
+  if(!VESTS.includes(CUR))CUR=VESTS[0];
+  $("vest").innerHTML=VESTS.map(x=>`<option>${esc(x)}</option>`).join("");$("vest").value=CUR;
+}
+$("vest").onchange=()=>{CUR=$("vest").value;try{localStorage.setItem("vest",CUR)}catch(e){}pickP=null;$("pinfo2").textContent="";renderVeh();renderRep();renderOver()};
+$("avest").onclick=async()=>{
+  if(!ADM)return;const n=$("nvest").value.trim();
+  if(!n||VESTS.includes(n))return note("Vul een nieuwe naam in.");
+  if(!db)return note("Geen verbinding met de database.");
+  try{await db.collection("settings").doc("app").set({vests:[...VESTS,n]});$("nvest").value="";note("Vestiging toegevoegd.")}
+  catch(e){note("Toevoegen is niet gelukt. Je hebt Editor-rechten nodig.")}
+};
+$("soort").onchange=()=>$("lampjes").classList.toggle("hide",$("soort").value!=="Dashboardlampje brandt");
+const CHK=["Schadeformulier","Doekjes","Rijplaten","EHBO-doos","Veiligheidshamer","Brandblusser"];
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function renderOvz(){
+  if(!ADM)return;
+  const t=today(),now=Date.now();
+  const bad=VV().map(v=>{const c=checks.filter(x=>x.vid===v.id&&x.dag===t).sort((a,b)=>b.ts-a.ts)[0];if(!c)return {v,t:"niet gecontroleerd"};const m=CHK.filter(i=>!(c.items&&c.items[i])).concat(c.tacho<3?["tachograaf "+c.tacho+"/3"]:[]);return m.length?{v,t:"onvolledig: "+m.join(", ")}:null}).filter(Boolean);
+  $("ov1").innerHTML=bad.length?bad.map(x=>`<div class="row" style="padding:4px 0"><b>${esc(x.v.kenteken)}</b><span class="mu bad">${esc(x.t)}</span></div>`).join(""):'<div class="ok">✅ Alle voertuigen zijn vandaag gecontroleerd.</div>';
+  const age=r=>Math.floor((now-(r.datum?new Date(r.datum).getTime():r.ts))/864e5);
+  const op=reports.filter(r=>r.status!=="opgelost"&&inV(r.vid)).sort((a,b)=>age(b)-age(a)).slice(0,20);
+  $("ov2").innerHTML=op.map(r=>{const v=vehicles.find(x=>x.id===r.vid),d=age(r);return `<div class="row" style="padding:4px 0"><span><b>#${NM[r.id]||""} ${esc(v?v.kenteken:"")}</b> <span class="mu">${esc(r.soort||r.plek)}</span></span><span class="${d>14?"bad":d>7?"matig":"mu"}">${d} dagen</span></div>`}).join("")||'<div class="ok">✅ Geen open meldingen.</div>';
+  const w=ALL.filter(r=>r.weg&&inV(r.vid));
+  $("ov3").innerHTML=w.map(r=>{const v=vehicles.find(x=>x.id===r.vid);return `<div class="row" style="padding:4px 0"><span><b>${esc(v?v.kenteken:"")}</b> <span class="mu">${esc(r.soort||r.plek)} · ${esc(dnl(r))}</span></span><button class="dl rs" data-id="${esc(r.id)}" style="border-color:var(--ac);color:var(--ac)">Herstel</button></div>`}).join("")||'<div class="mu">Geen verwijderde meldingen.</div>';
+  document.querySelectorAll(".rs").forEach(b=>b.onclick=()=>db.collection("reports").doc(b.dataset.id).update({weg:false}).catch(()=>note("Herstellen is niet gelukt.")));
+}
+async function xport(kind){
+  if(!DL||!window.XLSX)return note("Exporteren is niet beschikbaar in deze weergave.");
+  const vn=id=>{const v=vehicles.find(x=>x.id===id);return v?v.kenteken:""},dt=ts=>new Date(ts).toLocaleString("nl-NL");
+  let rows,sh;
+  if(kind==="m"){sh="meldingen";rows=ALL.filter(r=>inV(r.vid)).sort((a,b)=>a.ts-b.ts).map(r=>({Vestiging:CUR,Kenteken:vn(r.vid),Soort:r.soort||"",Plek:r.plek||"",Ernst:lv(r.ernst),Status:r.weg?"verwijderd":r.status,"Datum schade":r.datum||"","Gemeld op":dt(r.ts),"Gemeld door":r.naam||"",Km:r.km||"",Omschrijving:r.oms||"",Dashboardlampjes:(r.lampen||[]).join(", "),"Aantal foto's":(r.fotos&&r.fotos.length?r.fotos:(r.foto?[r.foto]:[])).length}))}
+  else{sh="controles";rows=checks.filter(c=>inV(c.vid)).sort((a,b)=>a.ts-b.ts).map(c=>{const o={Vestiging:CUR,Kenteken:vn(c.vid),Datum:c.dag,Tijd:new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}),Naam:c.naam||"",Tachograafrolletjes:c.tacho};CHK.forEach(i=>o[i]=c.items&&c.items[i]?"ja":"nee");o.Compleet=CHK.every(i=>c.items&&c.items[i])&&c.tacho>=3?"ja":"nee";return o})}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),sh);
+  const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  await DL.save({filename:"klok-"+sh+"-"+CUR.replace(/[^\w]+/g,"-")+"-"+today()+".xlsx",data:new Blob([buf])});
+}
+$("xm").onclick=()=>xport("m").catch(e=>{if(!e||e.code!=="declined")note("Exporteren is niet gelukt.")});
+$("xc").onclick=()=>xport("c").catch(e=>{if(!e||e.code!=="declined")note("Exporteren is niet gelukt.")});
+$("foto").onchange=()=>{const n=$("foto").files.length;$("fcnt").textContent=n>5?"Maximaal 5 foto's: de eerste 5 worden gebruikt.":n?n+" foto's gekozen":""};
+function renderOver(){
+  renderOvz();
+  const t=today();
+  $("cover").innerHTML=VV().map(v=>{
+    const c=checks.filter(x=>x.vid===v.id&&x.dag===t).sort((a,b)=>b.ts-a.ts)[0];
+    if(!c)return `<div class="card row"><b>${esc(v.kenteken)}</b><span class="mu">❌ nog niet gecontroleerd</span></div>`;
+    const miss=CHK.filter(i=>!(c.items&&c.items[i])).concat(c.tacho<3?["tachograafrolletjes ("+c.tacho+" van 3)"]:[]);
+    return `<div class="card"><div class="row"><b>${esc(v.kenteken)}</b><span class="${miss.length?"bad":"ok"}">${miss.length?"⚠️ onvolledig":"✅ compleet"}</span></div>${miss.length?`<div class="mu">Ontbreekt: ${esc(miss.join(", "))}</div>`:""}<div class="mu">🕒 ${esc(new Date(c.ts).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"}))} · ${esc(c.naam||"")}</div></div>`;
+  }).join("")||'<div class="mu">Nog geen voertuigen.</div>';
+}
+$("csave").onclick=async()=>{
+  const vid=$("cv").value;
+  if(!vid)return note("Kies een voertuig.");
+  if(!db)return note("Geen verbinding met de database.");
+  const items={};document.querySelectorAll(".ck").forEach(x=>items[x.value]=x.checked);
+  try{
+    await db.collection("checks").add({vid,door:UID,items,tacho:parseInt($("tacho").value)||0,naam:$("cnaam").value.trim(),dag:today(),ts:Date.now()});
+    document.querySelectorAll(".ck").forEach(x=>x.checked=false);$("tacho").value=3;
+    note("Controle opgeslagen.");
+  }catch(e){note("Opslaan is niet gelukt. Je hebt schrijfrechten nodig.")}
+};
+$("filter").onchange=renderRep;
+
+$("addv").onclick=async()=>{
+  if(!ADM)return;
+  const k=$("kent").value.trim().toUpperCase();
+  if(!k)return note("Vul een kenteken in.");
+  if(!db)return note("Geen verbinding met de database.");
+  try{await db.collection("vehicles").add({kenteken:k,vest:CUR,type:$("type").value,omschrijving:$("vomsch").value.trim()});$("kent").value="";$("vomsch").value=""}
+  catch(e){note("Toevoegen is niet gelukt. Je hebt schrijfrechten nodig.")}
+};
+
+$("send").onclick=async()=>{
+  const vid=$("veh").value,oms=$("oms").value.trim();
+  if(!vid)return note("Kies een voertuig.");
+  if(!db)return note("Geen verbinding met de database.");
+  const btn=$("send");btn.disabled=true;btn.textContent="Bezig…";
+  try{
+    let fotos=[];const files=[...$("foto").files].slice(0,5);
+    if(assets)for(const f of files){try{fotos.push((await assets.upload(f)).url)}catch(e){note("Een foto uploaden is mislukt.")}}
+    await db.collection("reports").add({vid,plek:$("plek").value,ernst:$("ernst").value,soort:$("soort").value,lampen:[...document.querySelectorAll(".lp:checked")].map(x=>x.value),datum:$("datum").value||"",oms:oms||$("soort").value,naam:$("naam").value.trim(),km:$("km").value,foto:fotos[0]||"",fotos,door:UID,pin:pickP,status:"open",ts:Date.now()});
+    $("oms").value="";$("foto").value="";$("fcnt").textContent="";$("km").value="";pickP=null;$("pinfo2").textContent="";$("datum").value="";document.querySelectorAll(".lp").forEach(x=>x.checked=false);
+    note("Melding opgeslagen. Dank je wel!");
+    document.querySelector('nav button[data-t="lijst"]').click();
+  }catch(e){note("Opslaan is niet gelukt. Je hebt schrijfrechten nodig.")}
+  btn.disabled=false;btn.textContent="Schade melden";
+};
+
+(async()=>{
+  try{
+    if(!window.claude)return note("Opslag kon niet worden gestart.");
+    db=await claude.use("db");assets=await claude.use("assets");
+    try{const us=await claude.use("user");UID=us?await us.id():null}catch(e){}
+    try{DL=await claude.use("downloads")}catch(e){}
+    if(!db)return note("Log in om de gedeelde gegevens te zien.");
+    const mk=snap=>snap.docs.map(d=>({id:d.id,...d.data()}));
+    db.collection("vehicles").onSnapshot(s=>{vehicles=mk(s).sort((a,b)=>a.kenteken.localeCompare(b.kenteken));renderVeh();renderRep()},()=>note("Voertuigen laden mislukt."));
+    db.collection("reports").onSnapshot(s=>{ALL=mk(s);reports=ALL.filter(r=>!r.weg);renderVeh();renderRep()},()=>note("Meldingen laden mislukt."));
+    db.collection("checks").onSnapshot(s=>{checks=mk(s);renderOver()},()=>{});
+    db.collection("settings").onSnapshot(s=>{const d=s.docs.find(x=>x.id==="app"),v=d&&d.data().vests;VESTS=v&&v.length?v:["Almere"];renderVest();renderVeh();renderRep();renderOver()},()=>{});
+  }catch(e){note("Er ging iets mis bij het laden.")}
+})();
+{const t=tokOK();if(t){CODE=t.c;ROLE=t.r;UID=t.r;LOGGED=true;ADM=t.r==="teamleider";DB.start()}}
+applyLock();applyAdm();
+let LD=today();setInterval(()=>{if(today()!==LD){LD=today();if(LOGGED&&!tokOK())doLock();renderOver();renderRep()}},30000);
+</script>
+</body>
+</html>
