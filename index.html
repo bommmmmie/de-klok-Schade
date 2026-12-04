@@ -80,6 +80,7 @@ img.ph{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-to
 <section id="meld">
 <div class="card">
 <label>Voertuig</label><select id="veh"></select>
+<div class="card" style="margin:10px 0 0;background:var(--bg)"><label class="chip" style="display:flex;margin:0"><input type="checkbox" id="ng"><span>Niets veranderd aan deze auto vandaag</span></label><div class="mu" id="ngs" style="margin-top:6px"></div><input id="ngnaam" placeholder="Je naam" autocomplete="name" style="margin-top:8px"></div>
 <label>Tik op het schema waar de schade zit (optioneel)</label>
 <div class="sg" id="pbox"></div><div class="mu" id="pinfo2"></div>
 <label>Soort schade of mankement</label><select id="soort"><optgroup label="Schade"><option>Kras</option><option>Deuk</option><option>Lakschade</option><option>Gat / scheur</option><option>Gebroken of los onderdeel</option><option>Bumper beschadigd</option><option>Gebarsten ruit</option><option>Spiegel kapot of los</option><option>Band beschadigd</option><option>Velg beschadigd</option><option>Laadklep beschadigd</option><option>Deur / slot defect</option><option>Dak / zeil beschadigd</option><option>Roest</option><option>Aanrijding</option></optgroup><optgroup label="Mankement"><option>Lamp kapot (koplamp)</option><option>Lamp kapot (achterlicht)</option><option>Richtingaanwijzer kapot</option><option>Remlicht kapot</option><option>Dashboardlampje brandt</option><option>Ruitenwisser defect</option><option>Claxon defect</option><option>Airco / verwarming defect</option><option>Remmen / ABS probleem</option><option>Band zacht of leeg</option><option>Lekkage (olie / vloeistof)</option><option>Vreemd geluid</option><option>Tachograaf storing</option><option>Camera / spiegelcamera defect</option><option>Anders</option></optgroup></select>
@@ -99,6 +100,7 @@ img.ph{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-to
 
 <section id="lijst" class="hide">
 <div class="hide" id="adminbar" style="margin-bottom:8px"><button class="dl" id="delall" style="margin-left:0">Alle opgeloste meldingen verwijderen</button></div>
+<select id="fv" style="margin-bottom:8px"></select>
 <select id="filter"><option value="open">Alleen open</option><option value="alle">Alles</option></select>
 <div id="items" style="margin-top:10px"></div>
 </section>
@@ -122,6 +124,7 @@ img.ph{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-to
 
 <section id="over" class="hide">
 <div class="card"><b>Niet gecontroleerd vandaag</b><div id="ov1" style="margin-top:6px"></div></div>
+<div class="card"><b>Nog geen dagmelding</b><div class="mu">Nog niet aangevinkt als "niets veranderd" en geen nieuwe schade vandaag</div><div id="ov4" style="margin-top:6px"></div></div>
 <div class="card"><b>Schades die het langst open staan</b><div class="mu">Oranje na 7 dagen, rood na 14 dagen</div><div id="ov2" style="margin-top:6px"></div></div>
 <div class="card"><b>Exporteren naar Excel</b><div class="mu">Van de gekozen vestiging</div><button class="btn" id="xm">Meldingen exporteren</button><button class="btn" id="xc">Controles exporteren</button></div>
 <div class="card"><b>Verwijderde meldingen</b><div class="mu">Verwijderen is verbergen: de melding is altijd te herstellen.</div><div id="ov3" style="margin-top:6px"></div></div>
@@ -410,7 +413,7 @@ function sync(){
   BAK=b?b.bak:0;$("cnt").textContent=b?reports.filter(r=>r.vid===b.id&&r.status!=="opgelost").length+" open meldingen":"";
   schema($("vbox"),b?b.type:"",b?op(b.id):[],null,null,showPin);
 }
-$("veh").onchange=()=>{pickP=null;$("pinfo2").textContent="";sync()};
+$("veh").onchange=()=>{pickP=null;$("pinfo2").textContent="";$("fv").value=$("veh").value;renderNG();renderRep();sync()};
 $("ernst").onchange=sync;
 $("v3").onchange=()=>{$("pinfo").textContent="";sync()};
 
@@ -421,6 +424,7 @@ function renderVeh(){
   kv(sel,cur);
   const c3=$("v3").value;$("v3").innerHTML=sel.innerHTML;kv($("v3"),c3);
   const cc=$("cv").value;$("cv").innerHTML=sel.innerHTML;kv($("cv"),cc);
+  const cf=$("fv").value;$("fv").innerHTML=(ADM?'<option value="*">Alle voertuigen</option>':"")+sel.innerHTML;kv($("fv"),cf);if(!$("fv").value&&$("fv").options.length)$("fv").value=$("veh").value||$("fv").options[0].value;
   $("vlist").innerHTML=VV().map(v=>{
     const n=reports.filter(r=>r.vid===v.id&&r.status!=="opgelost").length;
     return `<div class="card row"><div>${ADM?`<input class="kin" data-id="${esc(v.id)}" value="${esc(v.kenteken)}" style="font-weight:700;width:170px">`:`<b>${esc(v.kenteken)}</b>`}<div class="mu">${esc(v.type)}${v.omschrijving?" · "+esc(v.omschrijving):""}</div>${kind(v.type)==="b2"&&!ADM&&v.bak?`<div class="mu">Bak: ${esc(v.bak)} m</div>`:""}${kind(v.type)==="b2"&&ADM?`<div class="mu">Bak (m): <input class="bk" data-id="${esc(v.id)}" type="number" step="0.1" value="${v.bak||""}" style="width:80px;padding:4px"></div>`:""}</div><div class="mu">${n} open</div></div>`;
@@ -432,7 +436,7 @@ function renderVeh(){
 function renderRep(){
   NM=numMap();renderOvz();
   const f=$("filter").value;
-  const list=reports.filter(r=>(f==="alle"||r.status!=="opgelost")&&inV(r.vid)).sort((a,b)=>b.ts-a.ts);
+  const list=reports.filter(r=>(f==="alle"||r.status!=="opgelost")&&inV(r.vid)&&($("fv").value==="*"||r.vid===$("fv").value)).sort((a,b)=>b.ts-a.ts);
   $("items").innerHTML=list.map(r=>{
     const v=vehicles.find(x=>x.id===r.vid);
     const d=new Date(r.ts).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"});
@@ -458,7 +462,7 @@ function doLock(){LOGGED=false;ADM=false;CODE="";ROLE="";UID=null;try{localStora
 function applyAdm(){["addcard","vestcard","ahint","lgd","adminbar","navover"].forEach(i=>$(i).classList.toggle("hide",!ADM));$("lgn").classList.toggle("hide",ADM);if(!ADM&&!$("over").classList.contains("hide"))document.querySelector('nav button[data-t="meld"]').click();renderVest();renderVeh();renderRep()}
 async function inlog(c,box){
   if(FAIL>=5){note("Te vaak geprobeerd. Wacht 30 seconden.");return}
-  let r="";try{r=await DB.login(c)}catch(e){note(e&&e.code==="LOCK"?"Te vaak geprobeerd. Probeer het over 10 minuten opnieuw.":"Geen verbinding met de server.");return}
+  let r="";try{r=await DB.login(c)}catch(e){note(e&&e.code==="LOCK"?"Te vaak geprobeerd. Probeer het over 10 minuten opnieuw.":"Geen verbinding: "+((e&&(e.message||e.details))||e)+(e&&e.code?" ["+e.code+"]":""));console.error(e);return}
   if(r){CODE=c;ROLE=r;UID=r;LOGGED=true;ADM=r==="teamleider";saveTok(c,r);$(box).value="";DB.start();applyLock();applyAdm();note(ADM?"Teamleider ingelogd.":"Ingelogd als chauffeur.")}
   else{FAIL++;setTimeout(()=>FAIL=0,30000);note("Onjuiste code.")}
 }
@@ -484,8 +488,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 function renderOvz(){
   if(!ADM)return;
   const t=today(),now=Date.now();
-  const bad=VV().map(v=>{const c=checks.filter(x=>x.vid===v.id&&x.dag===t).sort((a,b)=>b.ts-a.ts)[0];if(!c)return {v,t:"niet gecontroleerd"};const m=CHK.filter(i=>!(c.items&&c.items[i])).concat(c.tacho<3?["tachograaf "+c.tacho+"/3"]:[]);return m.length?{v,t:"onvolledig: "+m.join(", ")}:null}).filter(Boolean);
+  const bad=VV().map(v=>{const c=checks.filter(x=>x.kind!=="geen"&&x.vid===v.id&&x.dag===t).sort((a,b)=>b.ts-a.ts)[0];if(!c)return {v,t:"niet gecontroleerd"};const m=CHK.filter(i=>!(c.items&&c.items[i])).concat(c.tacho<3?["tachograaf "+c.tacho+"/3"]:[]);return m.length?{v,t:"onvolledig: "+m.join(", ")}:null}).filter(Boolean);
   $("ov1").innerHTML=bad.length?bad.map(x=>`<div class="row" style="padding:4px 0"><b>${esc(x.v.kenteken)}</b><span class="mu bad">${esc(x.t)}</span></div>`).join(""):'<div class="ok">✅ Alle voertuigen zijn vandaag gecontroleerd.</div>';
+  const nod=VV().filter(v=>!checks.some(c=>c.kind==="geen"&&c.vid===v.id&&c.dag===t)&&!reports.some(r=>r.vid===v.id&&dayOf(r.ts)===t));
+  $("ov4").innerHTML=nod.length?nod.map(v=>`<div class="row" style="padding:4px 0"><b>${esc(v.kenteken)}</b><span class="mu bad">nog niets gemeld</span></div>`).join(""):'<div class="ok">✅ Alle voertuigen hebben vandaag iets gemeld.</div>';
   const age=r=>Math.floor((now-(r.datum?new Date(r.datum).getTime():r.ts))/864e5);
   const op=reports.filter(r=>r.status!=="opgelost"&&inV(r.vid)).sort((a,b)=>age(b)-age(a)).slice(0,20);
   $("ov2").innerHTML=op.map(r=>{const v=vehicles.find(x=>x.id===r.vid),d=age(r);return `<div class="row" style="padding:4px 0"><span><b>#${NM[r.id]||""} ${esc(v?v.kenteken:"")}</b> <span class="mu">${esc(r.soort||r.plek)}</span></span><span class="${d>14?"bad":d>7?"matig":"mu"}">${d} dagen</span></div>`}).join("")||'<div class="ok">✅ Geen open meldingen.</div>';
@@ -498,7 +504,7 @@ async function xport(kind){
   const vn=id=>{const v=vehicles.find(x=>x.id===id);return v?v.kenteken:""},dt=ts=>new Date(ts).toLocaleString("nl-NL");
   let rows,sh;
   if(kind==="m"){sh="meldingen";rows=ALL.filter(r=>inV(r.vid)).sort((a,b)=>a.ts-b.ts).map(r=>({Vestiging:CUR,Kenteken:vn(r.vid),Soort:r.soort||"",Plek:r.plek||"",Ernst:lv(r.ernst),Status:r.weg?"verwijderd":r.status,"Datum schade":r.datum||"","Gemeld op":dt(r.ts),"Gemeld door":r.naam||"",Km:r.km||"",Omschrijving:r.oms||"",Dashboardlampjes:(r.lampen||[]).join(", "),"Aantal foto's":(r.fotos&&r.fotos.length?r.fotos:(r.foto?[r.foto]:[])).length}))}
-  else{sh="controles";rows=checks.filter(c=>inV(c.vid)).sort((a,b)=>a.ts-b.ts).map(c=>{const o={Vestiging:CUR,Kenteken:vn(c.vid),Datum:c.dag,Tijd:new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}),Naam:c.naam||"",Tachograafrolletjes:c.tacho};CHK.forEach(i=>o[i]=c.items&&c.items[i]?"ja":"nee");o.Compleet=CHK.every(i=>c.items&&c.items[i])&&c.tacho>=3?"ja":"nee";return o})}
+  else{sh="controles";rows=checks.filter(c=>inV(c.vid)).sort((a,b)=>a.ts-b.ts).map(c=>{if(c.kind==="geen")return {Vestiging:CUR,Kenteken:vn(c.vid),Datum:c.dag,Tijd:new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}),Naam:c.naam||"",Opmerking:"Niets veranderd aan het voertuig"};const o={Vestiging:CUR,Kenteken:vn(c.vid),Datum:c.dag,Tijd:new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}),Naam:c.naam||"",Tachograafrolletjes:c.tacho};CHK.forEach(i=>o[i]=c.items&&c.items[i]?"ja":"nee");o.Compleet=CHK.every(i=>c.items&&c.items[i])&&c.tacho>=3?"ja":"nee";return o})}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),sh);
   const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
   await DL.save({filename:"klok-"+sh+"-"+CUR.replace(/[^\w]+/g,"-")+"-"+today()+".xlsx",data:new Blob([buf])});
@@ -506,11 +512,28 @@ async function xport(kind){
 $("xm").onclick=()=>xport("m").catch(e=>{if(!e||e.code!=="declined")note("Exporteren is niet gelukt.")});
 $("xc").onclick=()=>xport("c").catch(e=>{if(!e||e.code!=="declined")note("Exporteren is niet gelukt.")});
 $("foto").onchange=()=>{const n=$("foto").files.length;$("fcnt").textContent=n>5?"Maximaal 5 foto's: de eerste 5 worden gebruikt.":n?n+" foto's gekozen":""};
+const dayOf=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function renderNG(){
+  const vid=$("veh").value,c=vid?checks.filter(x=>x.kind==="geen"&&x.vid===vid&&x.dag===today()).sort((a,b)=>b.ts-a.ts)[0]:null;
+  $("ng").checked=!!c;$("ng").disabled=!!c||!vid;
+  $("ngs").textContent=c?"✅ Gemeld om "+new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})+(c.naam?" door "+c.naam:""):"Vink aan als er sinds de vorige keer niets is veranderd.";
+}
+$("ng").onchange=async()=>{
+  if(!$("ng").checked)return;
+  const vid=$("veh").value,naam=$("ngnaam").value.trim();
+  if(!vid){$("ng").checked=false;return}
+  if(!naam){$("ng").checked=false;return note("Vul eerst je naam in.")}
+  try{localStorage.setItem("nm",naam)}catch(e){}
+  try{await db.collection("checks").add({vid,kind:"geen",door:UID,naam,dag:today()});note("Opgeslagen: niets veranderd.")}
+  catch(e){$("ng").checked=false;note("Opslaan is niet gelukt.")}
+};
+try{const nm=localStorage.getItem("nm")||"";if(nm){$("ngnaam").value=nm;$("naam").value=nm;$("cnaam").value=nm}}catch(e){}
 function renderOver(){
+  renderNG();
   renderOvz();
   const t=today();
   $("cover").innerHTML=VV().map(v=>{
-    const c=checks.filter(x=>x.vid===v.id&&x.dag===t).sort((a,b)=>b.ts-a.ts)[0];
+    const c=checks.filter(x=>x.kind!=="geen"&&x.vid===v.id&&x.dag===t).sort((a,b)=>b.ts-a.ts)[0];
     if(!c)return `<div class="card row"><b>${esc(v.kenteken)}</b><span class="mu">❌ nog niet gecontroleerd</span></div>`;
     const miss=CHK.filter(i=>!(c.items&&c.items[i])).concat(c.tacho<3?["tachograafrolletjes ("+c.tacho+" van 3)"]:[]);
     return `<div class="card"><div class="row"><b>${esc(v.kenteken)}</b><span class="${miss.length?"bad":"ok"}">${miss.length?"⚠️ onvolledig":"✅ compleet"}</span></div>${miss.length?`<div class="mu">Ontbreekt: ${esc(miss.join(", "))}</div>`:""}<div class="mu">🕒 ${esc(new Date(c.ts).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"}))} · ${esc(c.naam||"")}</div></div>`;
@@ -528,6 +551,7 @@ $("csave").onclick=async()=>{
   }catch(e){note("Opslaan is niet gelukt. Je hebt schrijfrechten nodig.")}
 };
 $("filter").onchange=renderRep;
+$("fv").onchange=renderRep;
 
 $("addv").onclick=async()=>{
   if(!ADM)return;
