@@ -158,7 +158,14 @@ const SUPABASE_KEY="sb_publishable_KlynUwgtQztqK0yKnJ6GJA_E6wcKNL1";
 const BUCKET="schade-fotos";
 let CODE="",ROLE="";
 (function(){
-const SB=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+/* sommige in-app browsers kunnen een Headers-object niet doorgeven (DataCloneError): daarom altijd gewone objecten gebruiken */
+const plainFetch=(input,init)=>{
+  init=Object.assign({},init||{});
+  const hd=init.headers;
+  if(hd&&!Array.isArray(hd)&&typeof hd.forEach==="function"){const o={};hd.forEach((v,k)=>{o[k]=v});init.headers=o}
+  return fetch(typeof input==="string"?input:String(input&&input.url||input),init);
+};
+const SB=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:plainFetch},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const COLS=["vehicles","reports","checks","settings"],L={vehicles:[],reports:[],checks:[],settings:[]};
 let ST={vehicles:{},reports:{},checks:{},settings:{}},T=null,SIG="";
 /* alle toegang loopt via de beveiligde functie klok_api; de code wordt in de database gecontroleerd */
