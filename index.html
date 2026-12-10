@@ -182,8 +182,8 @@ body.drv img.ph,body.drv #lbimg{-webkit-touch-callout:none;-webkit-user-select:n
 <div class="card"><b>Niet gecontroleerd vandaag</b> <span class="mu" id="ov1d"></span><div id="ov1" style="margin-top:6px"></div></div>
 <div class="card"><b>Schade controles</b><div class="mu">Laatste 7 dagen. Oudere schade controles worden automatisch gewist.</div><div id="ov5" style="margin-top:6px"></div></div>
 <div class="card"><b>Nog geen schade controle</b> <span class="mu" id="ov4d"></span><div class="mu">Geen schade controle en geen nieuwe schade vandaag</div><div id="ov4" style="margin-top:6px"></div></div>
-<div class="card"><b>Exporteren naar Excel</b><div class="mu">Van de gekozen vestiging</div><button class="btn" id="xm">Meldingen exporteren</button><button class="btn" id="xc">Schade controles exporteren (7 dagen)</button></div>
-<div class="card"><b>Verwijderde meldingen</b><div class="mu">Verwijderde meldingen kun je 7 dagen herstellen. Daarna worden ze automatisch gewist, samen met hun foto's.</div><div id="ov3" style="margin-top:6px"></div></div>
+<div class="card"><b>Exporteren naar Excel</b><div class="mu">Van de gekozen vestiging</div><button class="btn" id="xc">Schade controles exporteren (7 dagen)</button></div>
+<div class="card"><b>Opgelost en verwijderd</b><div class="mu">Opgeloste en verwijderde meldingen blijven 7 dagen staan en zijn te herstellen. Bij opgelost worden de foto's direct gewist. Na 7 dagen verdwijnt de rest automatisch.</div><div id="ov3" style="margin-top:6px"></div></div>
 </section>
 
 <section id="auto" class="hide">
@@ -473,7 +473,7 @@ function lbShow(){
     dl.disabled=true;
     DB.rpc("photo_remove",{id:r.id,url:ps[LB.i]}).then(async o=>{const n=await DB.removeFiles(o.paths||[]).catch(()=>0);await DB.refresh();note(n?"Foto gewist uit de melding en uit de opslag":"Foto uit de melding gehaald, maar nog niet uit de opslag gewist. Dat wordt later opnieuw geprobeerd.");lbShow()}).catch(()=>{dl.disabled=false;note("Foto verwijderen is niet gelukt.")});
   };
-  document.querySelectorAll(".lbb[data-s]").forEach(b=>b.onclick=()=>db.collection("reports").doc(r.id).update({status:b.dataset.s,statusDoor:UID,statusTs:Date.now()}).then(()=>{note("Status: "+b.dataset.s);lbShow()}).catch(()=>note("Status wijzigen is niet gelukt.")));
+  document.querySelectorAll(".lbb[data-s]").forEach(b=>b.onclick=()=>setStatus(r.id,b.dataset.s).then(()=>{if(b.dataset.s==="opgelost")lbClose();else lbShow()}));
 }
 function lbZoom(z){LB.z=Math.max(1,Math.min(4,z));const im=$("lbimg");if(LB.z===1){im.style.width="";im.style.maxWidth="100%";im.style.maxHeight="100%"}else{im.style.maxWidth="none";im.style.maxHeight="none";im.style.width=(LB.z*100)+"%"}$("lbstage").scrollTo(0,0)}
 function openLb(id,i){LB={id,i,z:1};$("lb").classList.add("on");document.body.style.overflow="hidden";lbShow()}
@@ -538,7 +538,8 @@ function renderVeh(){
   renderOver();sync();
 }
 function renderRep(){
-  NM=numMap();renderOvz();renderRit();
+  NM=numMap();
+  if(ADM)reports.filter(r=>r.status==="opgelost"&&!r.weg&&!MIG.has(r.id)).forEach(r=>{MIG.add(r.id);db.collection("reports").doc(r.id).update({weg:true,wegDoor:UID,wegTs:Date.now()}).catch(()=>{})});renderOvz();renderRit();
   const f=$("filter").value;
   const list=reports.filter(r=>(f==="alle"||r.status!=="opgelost")&&inV(r.vid)&&($("fv").value==="*"||r.vid===$("fv").value)).sort((a,b)=>b.ts-a.ts);
   $("items").innerHTML=list.map(r=>{
@@ -553,7 +554,7 @@ function renderRep(){
   }).join("")||'<div class="mu">Geen meldingen.</div>';
   document.querySelectorAll(".st").forEach(s=>{
     const r=reports.find(x=>x.id===s.dataset.id);if(r)s.value=r.status;
-    s.onchange=()=>db.collection("reports").doc(s.dataset.id).update({status:s.value,statusDoor:UID,statusTs:Date.now()}).catch(()=>note("Status wijzigen is niet gelukt."));
+    s.onchange=()=>setStatus(s.dataset.id,s.value);
   });
   const two=(b,fn)=>b.onclick=()=>{if(b.dataset.s!=="1"){b.dataset.s="1";b.dataset.t=b.textContent;b.textContent="Zeker weten?";setTimeout(()=>{b.dataset.s="";b.textContent=b.dataset.t},4000);return}fn()};
   document.querySelectorAll("button.dl[data-id]").forEach(b=>two(b,()=>db.collection("reports").doc(b.dataset.id).update({weg:true,wegDoor:UID,wegTs:Date.now()}).catch(()=>note("Verwijderen is niet gelukt."))));
@@ -606,7 +607,7 @@ function renderRG(){
   const box=$("rgmain");if(!box)return;
   if(!RG){
     const t=today();
-    box.innerHTML='<div class="card"><b>Welke auto rijd je vandaag?</b><div class="mu">Tik op je auto. Je loopt de auto langs (voorkant, linkerzijde, achterkant en rechterzijde) en doet daarna de controle van je bak en uitrusting.</div></div>'+(VV().map(v=>{const c=checks.find(x=>x.kind==="ronde"&&x.vid===v.id&&x.dag===t);return `<button class="vsel" data-id="${esc(v.id)}"><span class="ico">${/Bus/.test(v.type)?"🚐":"🚚"}</span><span style="flex:1;margin-left:12px"><span class="plate">${esc(v.kenteken)}</span><br><span class="mu">${esc(v.type)}</span></span><span class="${c?"ok":"go"}">${c?"✅"+(ADM?" "+esc(new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})):""):"Start ›"}</span></button>`}).join("")||'<div class="mu">Geen voertuigen voor deze vestiging.</div>');
+    box.innerHTML='<div class="card"><b>Welke auto rij jij vandaag?</b><div class="mu">Tik op je auto. Je loopt de auto langs (voorkant, linkerzijde, achterkant en rechterzijde) en doet daarna de controle van je bak en uitrusting.</div></div>'+(VV().map(v=>{const c=checks.find(x=>x.kind==="ronde"&&x.vid===v.id&&x.dag===t);return `<button class="vsel" data-id="${esc(v.id)}"><span class="ico">${/Bus/.test(v.type)?"🚐":"🚚"}</span><span style="flex:1;margin-left:12px"><span class="plate">${esc(v.kenteken)}</span><br><span class="mu">${esc(v.type)}</span></span><span class="${c?"ok":"go"}">${c?"✅"+(ADM?" "+esc(new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})):""):"Start ›"}</span></button>`}).join("")||'<div class="mu">Geen voertuigen voor deze vestiging.</div>');
     box.querySelectorAll(".vsel").forEach(b=>b.onclick=()=>rgStart(b.dataset.id));
     return;
   }
@@ -722,8 +723,8 @@ function renderOvz(){
   const nod=VV().filter(v=>!checks.some(c=>(c.kind==="geen"||c.kind==="ronde")&&c.vid===v.id&&c.dag===t)&&!reports.some(r=>r.vid===v.id&&dayOf(r.ts)===t));
   $("ov4").innerHTML=nod.length?nod.map(v=>`<div class="row" style="padding:4px 0"><b>${esc(v.kenteken)}</b><span class="mu bad">nog niets gemeld</span></div>`).join(""):'<div class="ok">✅ Alle voertuigen hebben vandaag iets gemeld.</div>';
   const w=ALL.filter(r=>r.weg&&inV(r.vid)&&(Date.now()-(r.wegTs||0))<7*864e5);
-  $("ov3").innerHTML=w.map(r=>{const v=vehicles.find(x=>x.id===r.vid),dd=Math.max(0,7-Math.floor((Date.now()-(r.wegTs||0))/864e5));return `<div class="row" style="padding:4px 0;gap:6px"><span><b>${esc(v?v.kenteken:"")}</b> <span class="mu">${esc(r.soort||r.plek)} · nog ${dd} d</span></span><span><button class="dl rs" data-id="${esc(r.id)}" style="border-color:var(--ac);color:var(--ac)">Herstel</button><button class="dl wp" data-id="${esc(r.id)}">Definitief wissen</button></span></div>`}).join("")||'<div class="mu">Geen verwijderde meldingen.</div>';
-  document.querySelectorAll(".rs").forEach(b=>b.onclick=()=>db.collection("reports").doc(b.dataset.id).update({weg:false}).catch(()=>note("Herstellen is niet gelukt.")));
+  $("ov3").innerHTML=w.map(r=>{const v=vehicles.find(x=>x.id===r.vid),dd=Math.max(0,7-Math.floor((Date.now()-(r.wegTs||0))/864e5));return `<div class="row" style="padding:4px 0;gap:6px"><span><b>${esc(v?v.kenteken:"")}</b> <span class="mu">${esc(r.soort||r.plek)} · ${r.status==="opgelost"?"✅ opgelost":"🗑 verwijderd"} · nog ${dd} d</span></span><span><button class="dl rs" data-id="${esc(r.id)}" style="border-color:var(--ac);color:var(--ac)">Herstel</button><button class="dl wp" data-id="${esc(r.id)}">Definitief wissen</button></span></div>`}).join("")||'<div class="mu">Geen verwijderde meldingen.</div>';
+  document.querySelectorAll(".rs").forEach(b=>b.onclick=()=>db.collection("reports").doc(b.dataset.id).update({weg:false,status:"open",statusDoor:UID,statusTs:Date.now()}).catch(()=>note("Herstellen is niet gelukt.")));
   document.querySelectorAll(".wp").forEach(b=>b.onclick=()=>{if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="Zeker weten?";setTimeout(()=>{b.dataset.s="";b.textContent="Definitief wissen"},4000);return}DB.rpc("wipe",{id:b.dataset.id}).then(o=>DB.removeFiles(o.paths||[]).catch(()=>{})).then(()=>DB.refresh()).then(()=>note("Melding en foto's gewist")).catch(()=>note("Wissen is niet gelukt."))});
 }
 async function xport(kind){
@@ -736,8 +737,14 @@ async function xport(kind){
   const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
   await DL.save({filename:"klok-"+sh+"-"+CUR.replace(/[^\w]+/g,"-")+"-"+today()+".xlsx",data:new Blob([buf])});
 }
-$("xm").onclick=()=>xport("m").catch(e=>{if(!e||e.code!=="declined")note("Exporteren is niet gelukt.")});
 $("xc").onclick=()=>xport("c").catch(e=>{if(!e||e.code!=="declined")note("Exporteren is niet gelukt.")});
+const MIG=new Set();
+function statusPatch(val){const p={status:val,statusDoor:UID,statusTs:Date.now()};if(val==="opgelost"){p.weg=true;p.wegDoor=UID;p.wegTs=Date.now()}return p}
+function setStatus(id,val){return db.collection("reports").doc(id).update(statusPatch(val)).then(async()=>{
+  if(val!=="opgelost")return;
+  let ok=true;try{const o=await DB.rpc("photo_clear",{id});const n=await DB.removeFiles(o.paths||[]);await DB.refresh();if((o.paths||[]).length&&!n)ok=false}catch(e){ok=false}
+  note(ok?"Opgelost: de foto's zijn gewist en de melding staat 7 dagen bij \"Opgelost en verwijderd\".":"Opgelost. De foto's konden nu niet gewist worden; dat gebeurt automatisch vannacht.")
+}).catch(()=>note("Status wijzigen is niet gelukt."))}
 const dayOf=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function photoUI(id){return `<div class="row" style="gap:8px"><label class="pbtn">📷 Foto maken<input class="fh" type="file" accept="image/*" capture="environment" id="${id}cam"></label><label class="pbtn">🖼️ Uit galerij<input class="fh" type="file" accept="image/*" id="${id}gal"></label></div><div id="${id}prev" style="margin-top:8px"></div>`}
 function photoFile(id){const a=$(id+"cam"),b=$(id+"gal");return (a&&a.files[0])||(b&&b.files[0])||null}
@@ -769,7 +776,7 @@ function renderRit(){
   $("navrit").textContent="🚨 Ritmeldingen"+(open?" ("+open+")":"");
   const list=all.filter(r=>f==="alle"||r.status!=="opgelost").sort((a,b)=>b.ts-a.ts);
   $("ritlist").innerHTML=list.map(r=>dmgCard(r,true)).join("")||'<div class="card mu">Geen meldingen tijdens de rit.</div>';
-  document.querySelectorAll("#ritlist .st2").forEach(s=>{const r=reports.find(x=>x.id===s.dataset.id);if(r)s.value=r.status;s.onchange=()=>db.collection("reports").doc(s.dataset.id).update({status:s.value,statusDoor:UID,statusTs:Date.now()}).catch(()=>note("Status wijzigen is niet gelukt."))});
+  document.querySelectorAll("#ritlist .st2").forEach(s=>{const r=reports.find(x=>x.id===s.dataset.id);if(r)s.value=r.status;s.onchange=()=>setStatus(s.dataset.id,s.value)});
   document.querySelectorAll("#ritlist .del2").forEach(b=>b.onclick=()=>{if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="Zeker weten?";setTimeout(()=>{b.dataset.s="";b.textContent="Verwijderen"},4000);return}db.collection("reports").doc(b.dataset.id).update({weg:true,wegDoor:UID,wegTs:Date.now()}).catch(()=>note("Verwijderen is niet gelukt."))});
 }
 $("ritf").onchange=renderRit;
