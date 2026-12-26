@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="De Klok Schade">
 <meta name="theme-color" content="#1d6fd8">
-<meta name="color-scheme" content="dark"><meta name="darkreader-lock">
+<meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="supported-color-schemes" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>De Klok Dranken schade app</title>
 <style>
@@ -90,7 +90,7 @@ nav button.on{background:linear-gradient(135deg,var(--br),var(--brd));color:#fff
 .vsel{align-items:center;gap:4px;padding:16px;border:0;border-radius:18px;box-shadow:0 3px 14px rgba(16,24,40,.09);margin-bottom:10px;transition:transform .08s}
 .vsel .ico{font-size:30px}
 .vsel .go{color:var(--br);font-weight:700}
-.plate{display:inline-block;background:#f6c600;color:#111;border:2px solid #222;border-radius:7px;padding:2px 9px;font-weight:800;letter-spacing:1px;font-size:15px}
+.plimg{display:inline-block;vertical-align:middle;flex:none}.plate{display:inline-block;background:#f6c600;color:#111;border:2px solid #222;border-radius:7px;padding:2px 9px;font-weight:800;letter-spacing:1px;font-size:15px}
 .step{display:inline-block;background:rgba(34,168,70,.15);color:var(--brd);border-radius:99px;padding:4px 11px;font-weight:700;font-size:12px}
 .prog{height:8px}.prog i{background:linear-gradient(90deg,var(--br),#5fd17a);border-radius:99px}
 .rgopt{border-radius:16px;padding:16px;font-weight:600;box-shadow:0 2px 8px rgba(16,24,40,.06);transition:transform .08s}
@@ -511,6 +511,7 @@ x.putImageData(d,0,0);IM.d=c.toDataURL("image/png")}catch(e){}res()};im.onerror=
 const jobs=[];for(const k in ART)for(const v in ART[k])jobs.push(bake(ART[k][v]));
 Promise.all(jobs).then(()=>{document.querySelectorAll("img.art").forEach(i=>{const IM=(ART[i.dataset.k]||{})[i.dataset.v];if(IM&&IM.d){i.src=IM.d}i.style.visibility=""})});
 })();
+function PL(k){k=String(k||"");const w=Math.max(70,k.length*14+22);const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="30" viewBox="0 0 ${w} 30"><rect x="1" y="1" width="${w-2}" height="28" rx="6" fill="#f6c600" stroke="#222" stroke-width="2"/><text x="${w/2}" y="21" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="17" letter-spacing="1" fill="#111">${k.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</text></svg>`;return `<img class="plimg" alt="${k.replace(/"/g,"")}" width="${w}" height="30" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`}
 function schema(box,type,pins,pick,onPick,onPin){
   const k=kind(type);
   box.innerHTML=VIEWS.filter(x=>x[0]!=="boven").map(([id,lb,w0,h0])=>{const w=(k==="b2"&&/^(links|rechts|boven)$/.test(id))?b2W():w0,h=/^(links|rechts)$/.test(id)?205:h0;const IM=(ART[k]||{})[id];
@@ -625,7 +626,7 @@ function renderRG(){
   const box=$("rgmain");if(!box)return;
   if(!RG){
     const t=today();
-    box.innerHTML='<div class="card"><b>Welke auto rij jij vandaag?</b><div class="mu">Tik op je auto. Je loopt de auto langs (voorkant, linkerzijde, achterkant en rechterzijde) en doet daarna de controle van je bak en uitrusting.</div></div>'+(VV().map(v=>{const c=checks.find(x=>x.kind==="ronde"&&x.vid===v.id&&x.dag===t);return `<button class="vsel" data-id="${esc(v.id)}"><span class="ico">${/Bus/.test(v.type)?"🚐":"🚚"}</span><span style="flex:1;margin-left:12px"><span class="plate">${esc(v.kenteken)}</span><br><span class="mu">${esc(v.type)}</span></span><span class="${c?"ok":"go"}">${c?"✅"+(ADM?" "+esc(new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})):""):"Start ›"}</span></button>`}).join("")||'<div class="mu">Geen voertuigen voor deze vestiging.</div>');
+    box.innerHTML='<div class="card"><b>Welke auto rij jij vandaag?</b><div class="mu">Tik op je auto. Je loopt de auto langs (voorkant, linkerzijde, achterkant en rechterzijde) en doet daarna de controle van je bak en uitrusting.</div></div>'+(VV().map(v=>{const c=checks.find(x=>x.kind==="ronde"&&x.vid===v.id&&x.dag===t);return `<button class="vsel" data-id="${esc(v.id)}"><span class="ico">${/Bus/.test(v.type)?"🚐":"🚚"}</span><span style="flex:1;margin-left:12px">${PL(v.kenteken)}<br><span class="mu">${esc(v.type)}</span></span><span class="${c?"ok":"go"}">${c?"✅"+(ADM?" "+esc(new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})):""):"Start ›"}</span></button>`}).join("")||'<div class="mu">Geen voertuigen voor deze vestiging.</div>');
     box.querySelectorAll(".vsel").forEach(b=>b.onclick=()=>rgStart(b.dataset.id));
     return;
   }
@@ -650,7 +651,7 @@ function rgDraw(v){
 }
 function rgSide(v){
   const id=SIDES[RG.step-1][0],lb=SIDES[RG.step-1][1],s=RG.sides[id];
-  $("rgmain").innerHTML=`<div class="card"><div class="row"><span><span class="step">Stap ${RG.step} van 5</span> <b style="font-size:18px;margin-left:6px">${lb}</b></span><span class="plate">${esc(v.kenteken)}</span></div><div class="prog"><i style="width:${Math.round(RG.step/6*100)}%"></i></div></div>
+  $("rgmain").innerHTML=`<div class="card"><div class="row"><span><span class="step">Stap ${RG.step} van 5</span> <b style="font-size:18px;margin-left:6px">${lb}</b></span>${PL(v.kenteken)}</div><div class="prog"><i style="width:${Math.round(RG.step/6*100)}%"></i></div></div>
 <div id="rgbox"></div><div class="card hide" id="rgselcard"><label style="margin-top:0">Schade bekijken (kies een nummer)</label><select id="rgsel"></select></div><div id="rginfo"></div>
 <div class="card hide" id="rgform"><b>Nieuwe schade melden</b>
 <label>Soort</label><select id="rgsoort">${$("soort").innerHTML}</select>
@@ -686,7 +687,7 @@ ${s.n?`<div class="mu" style="margin-top:8px">⚠️ ${s.n} nieuwe schade gemeld
 const rgVan=()=>{const v=vehicles.find(x=>x.id===RG.vid);return !!v&&kind(v.type)==="van"};
 const eqMiss=()=>CHK.filter(i=>!RG.items[i]).concat(!rgVan()&&RG.tacho<3?["tachograafrolletjes ("+RG.tacho+" van 3)"]:[]);
 function rgCheck(v){
-  $("rgmain").innerHTML=`<div class="card"><div class="row"><span><span class="step">Stap 5 van 5</span> <b style="font-size:18px;margin-left:6px">Controle uitrusting</b></span><span class="plate">${esc(v.kenteken)}</span></div><div class="prog"><i style="width:83%"></i></div>
+  $("rgmain").innerHTML=`<div class="card"><div class="row"><span><span class="step">Stap 5 van 5</span> <b style="font-size:18px;margin-left:6px">Controle uitrusting</b></span>${PL(v.kenteken)}</div><div class="prog"><i style="width:83%"></i></div>
 <div class="mu" style="margin-top:8px">Vink af wat in de auto aanwezig is.</div>
 ${CHK.map(i=>`<label class="chip" style="display:flex"><input type="checkbox" class="rck" value="${esc(i)}" ${RG.items[i]?"checked":""}>${esc(i)}</label>`).join("")}
 ${rgVan()?"":`<label>Aantal tachograafrolletjes (minimaal 3)</label><input id="rgtacho" type="number" inputmode="numeric" min="0" value="${RG.tacho}">`}
@@ -699,7 +700,7 @@ ${rgVan()?"":`<label>Aantal tachograafrolletjes (minimaal 3)</label><input id="r
 }
 function rgFinal(v){
   const z=RG.sides,d=new Date();
-  $("rgmain").innerHTML=`<div class="card"><div class="row"><span><span class="step">Laatste stap</span> <b style="font-size:18px;margin-left:6px">Afronden</b></span><span class="plate">${esc(v.kenteken)}</span></div><div class="prog"><i style="width:100%"></i></div>
+  $("rgmain").innerHTML=`<div class="card"><div class="row"><span><span class="step">Laatste stap</span> <b style="font-size:18px;margin-left:6px">Afronden</b></span>${PL(v.kenteken)}</div><div class="prog"><i style="width:100%"></i></div>
 <div class="mu" style="margin-top:8px">${SIDES.map(s=>(z[s[0]].n?"⚠️ ":"✅ ")+s[1]+": "+(z[s[0]].n?z[s[0]].n+" nieuwe schade":"geen nieuwe schade")).join("<br>")}<br>${eqMiss().length?"⚠️ Uitrusting: ontbreekt "+esc(eqMiss().join(", ")):"✅ Uitrusting compleet"}</div>
 <label>Naam</label><input id="rgnaam" autocomplete="name" value="${esc(RG.naam)}">
 <label>Datum</label><input id="rgdatum" readonly value="${esc(d.toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+", "+d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}))}">
@@ -745,7 +746,7 @@ function renderOvz(){
     const L=grp[k],dmg=L.filter(c=>Object.values(c.zijden||{}).some(s=>s&&s.n)).length;
     const rows=L.map(c=>{const v=vehicles.find(x=>x.id===c.vid),z=c.zijden||{};
       const sig=c.handtekening&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(c.handtekening)?`<img class="sigimg" src="${c.handtekening}" alt="Handtekening">`:"";
-      return `<div class="ctl"><div class="row" style="justify-content:flex-start;gap:10px"><span class="plate">${esc(v?v.kenteken:"")}</span><span class="mu">🕒 ${esc(new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}))} · ${esc(c.naam||"")}</span></div><div class="sides"><span>Voor ${sd(z,"voor")}</span><span>Links ${sd(z,"links")}</span><span>Achter ${sd(z,"achter")}</span><span>Rechts ${sd(z,"rechts")}</span></div>${sig}</div>`}).join("");
+      return `<div class="ctl"><div class="row" style="justify-content:flex-start;gap:10px">${PL(v?v.kenteken:"")}<span class="mu">🕒 ${esc(new Date(c.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}))} · ${esc(c.naam||"")}</span></div><div class="sides"><span>Voor ${sd(z,"voor")}</span><span>Links ${sd(z,"links")}</span><span>Achter ${sd(z,"achter")}</span><span>Rechts ${sd(z,"rechts")}</span></div>${sig}</div>`}).join("");
     return `<details class="day" data-k="${k}"${ovOpen.has(k)?" open":""}><summary><b>${esc(dd(new Date(k+"T12:00:00").getTime()))}</b><span class="mu"> · ${L.length} ${L.length===1?"controle":"controles"}</span>${dmg?` <span class="bad2 chip2">${dmg} met schade</span>`:""}</summary>${rows}</details>`;
   }).join("")||'<div class="mu">Nog geen schade controles.</div>';
   document.querySelectorAll("#ov5 details.day").forEach(d=>d.ontoggle=()=>{d.open?ovOpen.add(d.dataset.k):ovOpen.delete(d.dataset.k)});
