@@ -9,12 +9,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="De Klok Schade">
 <meta name="theme-color" content="#1d6fd8">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>De Klok Dranken schade app</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#14171a;--card:#1d2125;--tx:#eceff3;--mu:#98a2b3;--bd:#3a4148;--ac:#5aa2ff;--ac-t:#0b1220;--red:#ef6a6a;--org:#f0a63a;--grn:#6cc070;color-scheme:dark}
+--bg:#f5f6f8;--card:#fff;--tx:#1b1f24;--mu:#667085;--bd:#dde1e7;--ac:#1d6fd8;--ac-t:#fff;--red:#c62828;--org:#e08a00;--grn:#2e7d32;color-scheme:only light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -38,7 +38,7 @@ img.ph{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-to
 .sg{display:grid;gap:8px;grid-template-columns:1fr 1fr;grid-template-areas:"links links" "rechts rechts" "voor achter";margin-top:8px}
 .sv{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px 8px 8px;min-width:0}
 .lb{font-size:12px;font-weight:600;color:var(--mu);margin-bottom:2px}
-.cv{position:relative;width:100%;cursor:crosshair;border-radius:10px}
+.cv{position:relative;width:100%;cursor:crosshair;background:#fff;border-radius:10px}
 .cv svg{display:block;width:100%;height:100%;color:var(--tx)}
 .f{fill:var(--card);stroke:var(--tx);stroke-width:1.2;stroke-linejoin:round}.g{fill:url(#ht);stroke:var(--tx);stroke-width:.9}.l{stroke:var(--tx);stroke-width:.8;fill:none}.t{fill:var(--tx)}.r{fill:var(--red)}.y{fill:#f2c230;stroke:var(--tx);stroke-width:.8}.sh{fill:var(--tx);opacity:.08;stroke:none}.vg{fill:var(--bd);stroke:var(--tx);stroke-width:.9}.tx{fill:var(--mu);font:11px 'Segoe Print','Comic Sans MS',cursive}
 .pin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
@@ -100,7 +100,7 @@ nav button.on{background:linear-gradient(135deg,var(--br),var(--brd));color:#fff
 .dl{border-radius:12px}
 .msg{border-radius:14px;box-shadow:0 6px 18px rgba(16,24,40,.12)}
 
-.cv img.art{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:invert(1) contrast(1.15)}
+.cv img.art{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #rgbox .sv[data-v=voor] .cv,#rgbox .sv[data-v=achter] .cv{max-width:300px;margin:0 auto}
 
 .pbtn{flex:1;display:flex;align-items:center;justify-content:center;margin:0;padding:13px;border:2px dashed var(--bd);border-radius:14px;color:var(--tx);font-size:15px;font-weight:600;text-align:center;cursor:pointer;background:var(--card)}
